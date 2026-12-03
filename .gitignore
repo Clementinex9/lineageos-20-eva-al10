@@ -1,5 +1,6 @@
 # Large binary artifacts & Release bundles (distributed via GitHub Releases)
 *.zip
+*.part.*
 *.img
 *.tar.gz
 *.apk

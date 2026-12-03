@@ -21,6 +21,11 @@ warn() { echo "[WARN] $*"; }
 [[ -n "$ADB_BIN" ]] || die "adb not found in PATH. Install Android Platform Tools first."
 [[ -n "$FASTBOOT_BIN" ]] || die "fastboot not found in PATH. Install Android Platform Tools first."
 
+if [[ ! -f "$ROM_ZIP" ]] && ls "$ROOT_DIR"/lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.* >/dev/null 2>&1; then
+  info "Merging split ROM parts into $(basename "$ROM_ZIP")..."
+  cat "$ROOT_DIR"/lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.* > "$ROM_ZIP"
+fi
+
 for req in "$ROM_ZIP" "$IMG_DIR/boot.img" "$IMG_DIR/boot_ramdisk.img" "$IMG_DIR/recovery.img" "$IMG_DIR/recovery_vendor.img"; do
   [[ -f "$req" ]] || die "Missing required file: $req"
 done

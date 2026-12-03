@@ -39,9 +39,9 @@
 
 1. 在电脑安装 [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools)（确保 `adb` 与 `fastboot` 在系统 `PATH` 中）。
 2. 从本仓库 **[Releases](../../releases)** 下载：
-   - `lineage-20.0-eva-GMS-8GZRAM-signed.zip`（完整可刷入系统包）
+   - `lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.00`、`part.01`、`part.02`（共约 `1.1 GiB` 的分卷完整系统包；一键脚本会自动合并并校验 SHA-256）
    - `eva-al10-los20-oneclick-bundle.zip`（内含 `images/`、`scripts/`、`Aperture-P9-LeicaLUT.apk`、`libui-*.so`、`patches/` 与 `SHA256SUMS.txt`）
-3. 将 `eva-al10-los20-oneclick-bundle.zip` 解压到一个目录，并将 `lineage-20.0-eva-GMS-8GZRAM-signed.zip` 放入同一根目录，使目录结构如下：
+3. 将 `eva-al10-los20-oneclick-bundle.zip` 解压到一个目录，并将下载的 `.part.00` ~ `.part.02` 分卷文件放入同一根目录（或手动合并：`cat lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.* > lineage-20.0-eva-GMS-8GZRAM-signed.zip`），目录结构如下：
    ```text
    lineageos-20-eva/
    ├── lineage-20.0-eva-GMS-8GZRAM-signed.zip
