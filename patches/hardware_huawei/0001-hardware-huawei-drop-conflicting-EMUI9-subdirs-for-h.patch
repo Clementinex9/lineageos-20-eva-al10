@@ -1,0 +1,2781 @@
+From 9399dfc4742b8f0e5b14ea7ee8925f959b804ce7 Mon Sep 17 00:00:00 2001
+From: patrick <patrick@local>
+Date: Wed, 2 Dec 2026 07:28:21 -0500
+Subject: [PATCH] hardware/huawei: drop conflicting EMUI9 subdirs for hi3650
+
+---
+ biometrics/fingerprint/Android.bp             |  22 --
+ .../fingerprint/BiometricsFingerprint.cpp     | 359 ------------------
+ .../fingerprint/BiometricsFingerprint.h       |  91 -----
+ ...ometrics.fingerprint@2.1-service.huawei.rc |   8 -
+ ...metrics.fingerprint@2.1-service.huawei.xml |  11 -
+ biometrics/fingerprint/service.cpp            |  48 ---
+ interfaces/Android.bp                         |   4 -
+ .../biometrics/fingerprint/2.1/Android.bp     |  16 -
+ .../2.1/IExtBiometricsFingerprint.hal         |  34 --
+ .../2.1/IFidoAuthenticationCallback.hal       |  11 -
+ .../biometrics/fingerprint/2.2/Android.bp     |  17 -
+ .../2.2/IExtBiometricsFingerprint.hal         |  13 -
+ .../2.2/IFidoAuthenticationCallback.hal       |  12 -
+ .../biometrics/hwfacerecognize/1.0/Android.bp |  15 -
+ .../1.0/IBiometricsFaceRecognize.hal          |  41 --
+ ...IBiometricsFaceRecognizeClientCallback.hal |  25 --
+ .../biometrics/hwfacerecognize/1.1/Android.bp |  16 -
+ .../1.1/IBiometricsFaceRecognize.hal          |  23 --
+ ...IBiometricsFaceRecognizeClientCallback.hal |  12 -
+ .../biometrics/hwfacerecognize/1.2/Android.bp |  17 -
+ .../1.2/IBiometricsFaceRecognize.hal          |  13 -
+ ...IBiometricsFaceRecognizeClientCallback.hal |  12 -
+ .../biometrics/hwfacerecognize/1.3/Android.bp |  19 -
+ .../1.3/IBiometricsFaceRecognize.hal          |  18 -
+ ...IBiometricsFaceRecognizeClientCallback.hal |  12 -
+ .../IBiometricsFaceRecognizeDataCallback.hal  |  13 -
+ .../biometrics/hwfacerecognize/2.0/Android.bp |  20 -
+ .../2.0/IBiometricsFaceRecognize.hal          |  12 -
+ ...IBiometricsFaceRecognizeClientCallback.hal |  12 -
+ .../IBiometricsFaceRecognizeDataCallback.hal  |  12 -
+ .../hwsecurefacerecognize/1.0/Android.bp      |  15 -
+ .../1.0/ISecureBiometricsFaceRecognize.hal    |  11 -
+ .../hwsecurefacerecognize/1.0/types.hal       |  14 -
+ .../hwsecurefacerecognize/2.0/Android.bp      |  15 -
+ .../2.0/ISecureBiometricsFaceRecognize.hal    |  14 -
+ .../hardware/camera/cfgsvr/1.0/Android.bp     |  16 -
+ .../camera/cfgsvr/1.0/IHwCamCfgSvr.hal        |  23 --
+ .../cfgsvr/1.0/IHwCamCfgSvrListener.hal       |  13 -
+ .../hardware/camera/cfgsvr/1.0/types.hal      |  15 -
+ .../hardware/camera/cfgsvr/1.1/Android.bp     |  17 -
+ .../camera/cfgsvr/1.1/IHwCamCfgSvr.hal        |  18 -
+ .../cfgsvr/1.1/IHwCamCfgSvrListener.hal       |  16 -
+ .../hardware/camera/cfgsvr/1.1/types.hal      |  16 -
+ .../hwfactoryinterface/1.0/Android.bp         |  15 -
+ .../1.0/IHwFactoryInterface.hal               | 113 ------
+ .../hardware/hwfactoryinterface/1.0/types.hal |  40 --
+ .../hwfactoryinterface/1.1/Android.bp         |  15 -
+ .../1.1/IHwFactoryInterface.hal               |  35 --
+ .../huawei/hardware/hwvibrator/1.0/Android.bp |  16 -
+ .../hardware/hwvibrator/1.0/IHWVibrator.hal   |  13 -
+ .../huawei/hardware/hwvibrator/1.0/types.hal  |  11 -
+ .../huawei/hardware/hwvibrator/1.1/Android.bp |  16 -
+ .../hardware/hwvibrator/1.1/IHWVibrator.hal   |  18 -
+ .../huawei/hardware/iawareperf/1.0/Android.bp |  14 -
+ .../hardware/iawareperf/1.0/IUniPerf.hal      |  15 -
+ .../hardware/iawareperfpolicy/1.0/Android.bp  |  14 -
+ .../iawareperfpolicy/1.0/IPerfPolicy.hal      |  13 -
+ .../huawei/hardware/libteec/2.0/Android.bp    |  15 -
+ .../hardware/libteec/2.0/ILibteecGlobal.hal   |  42 --
+ .../libteec/2.0/ILibteecGlobalNotify.hal      |  11 -
+ .../huawei/hardware/perfgenius/2.0/Android.bp |  15 -
+ .../hardware/perfgenius/2.0/IPerfGenius.hal   |  19 -
+ .../huawei/hardware/perfgenius/2.0/types.hal  |  17 -
+ .../huawei/hardware/sensors/1.0/Android.bp    |  15 -
+ .../huawei/hardware/sensors/1.0/ISensors.hal  |  47 ---
+ interfaces/updates-makefiles.sh               |   6 -
+ ir/Android.bp                                 |  36 --
+ ir/android.hardware.ir-service.huawei.rc      |   4 -
+ ir/android.hardware.ir-service.huawei.xml     |   7 -
+ ir/audio.cpp                                  | 122 ------
+ ir/audio.h                                    |  34 --
+ ir/main.cpp                                   | 107 ------
+ perf/libiawareperf_client/Android.bp          |  20 -
+ .../libiawareperf_client/IAwarePerfClient.cpp |  49 ---
+ perf/libiawareperf_client/IAwarePerfClient.h  |  37 --
+ perf/libperfgenius_client/Android.bp          |  18 -
+ perf/libperfgenius_client/PerfGenius.cpp      |  23 --
+ perf/libperfgenius_client/PerfGenius.h        |  13 -
+ 78 files changed, 2146 deletions(-)
+ delete mode 100644 biometrics/fingerprint/Android.bp
+ delete mode 100644 biometrics/fingerprint/BiometricsFingerprint.cpp
+ delete mode 100644 biometrics/fingerprint/BiometricsFingerprint.h
+ delete mode 100644 biometrics/fingerprint/android.hardware.biometrics.fingerprint@2.1-service.huawei.rc
+ delete mode 100644 biometrics/fingerprint/android.hardware.biometrics.fingerprint@2.1-service.huawei.xml
+ delete mode 100644 biometrics/fingerprint/service.cpp
+ delete mode 100644 interfaces/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/biometrics/fingerprint/2.1/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/biometrics/fingerprint/2.1/IExtBiometricsFingerprint.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/fingerprint/2.1/IFidoAuthenticationCallback.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/fingerprint/2.2/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/biometrics/fingerprint/2.2/IExtBiometricsFingerprint.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/fingerprint/2.2/IFidoAuthenticationCallback.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwfacerecognize/1.0/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwfacerecognize/1.0/IBiometricsFaceRecognize.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwfacerecognize/1.0/IBiometricsFaceRecognizeClientCallback.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwfacerecognize/1.1/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwfacerecognize/1.1/IBiometricsFaceRecognize.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwfacerecognize/1.1/IBiometricsFaceRecognizeClientCallback.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwfacerecognize/1.2/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwfacerecognize/1.2/IBiometricsFaceRecognize.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwfacerecognize/1.2/IBiometricsFaceRecognizeClientCallback.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwfacerecognize/1.3/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwfacerecognize/1.3/IBiometricsFaceRecognize.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwfacerecognize/1.3/IBiometricsFaceRecognizeClientCallback.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwfacerecognize/1.3/IBiometricsFaceRecognizeDataCallback.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwfacerecognize/2.0/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwfacerecognize/2.0/IBiometricsFaceRecognize.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwfacerecognize/2.0/IBiometricsFaceRecognizeClientCallback.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwfacerecognize/2.0/IBiometricsFaceRecognizeDataCallback.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/1.0/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/1.0/ISecureBiometricsFaceRecognize.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/1.0/types.hal
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/2.0/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/2.0/ISecureBiometricsFaceRecognize.hal
+ delete mode 100644 interfaces/huawei/hardware/camera/cfgsvr/1.0/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/camera/cfgsvr/1.0/IHwCamCfgSvr.hal
+ delete mode 100644 interfaces/huawei/hardware/camera/cfgsvr/1.0/IHwCamCfgSvrListener.hal
+ delete mode 100644 interfaces/huawei/hardware/camera/cfgsvr/1.0/types.hal
+ delete mode 100644 interfaces/huawei/hardware/camera/cfgsvr/1.1/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/camera/cfgsvr/1.1/IHwCamCfgSvr.hal
+ delete mode 100644 interfaces/huawei/hardware/camera/cfgsvr/1.1/IHwCamCfgSvrListener.hal
+ delete mode 100644 interfaces/huawei/hardware/camera/cfgsvr/1.1/types.hal
+ delete mode 100644 interfaces/huawei/hardware/hwfactoryinterface/1.0/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/hwfactoryinterface/1.0/IHwFactoryInterface.hal
+ delete mode 100644 interfaces/huawei/hardware/hwfactoryinterface/1.0/types.hal
+ delete mode 100644 interfaces/huawei/hardware/hwfactoryinterface/1.1/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/hwfactoryinterface/1.1/IHwFactoryInterface.hal
+ delete mode 100644 interfaces/huawei/hardware/hwvibrator/1.0/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/hwvibrator/1.0/IHWVibrator.hal
+ delete mode 100644 interfaces/huawei/hardware/hwvibrator/1.0/types.hal
+ delete mode 100644 interfaces/huawei/hardware/hwvibrator/1.1/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/hwvibrator/1.1/IHWVibrator.hal
+ delete mode 100644 interfaces/huawei/hardware/iawareperf/1.0/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/iawareperf/1.0/IUniPerf.hal
+ delete mode 100644 interfaces/huawei/hardware/iawareperfpolicy/1.0/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/iawareperfpolicy/1.0/IPerfPolicy.hal
+ delete mode 100644 interfaces/huawei/hardware/libteec/2.0/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/libteec/2.0/ILibteecGlobal.hal
+ delete mode 100644 interfaces/huawei/hardware/libteec/2.0/ILibteecGlobalNotify.hal
+ delete mode 100644 interfaces/huawei/hardware/perfgenius/2.0/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/perfgenius/2.0/IPerfGenius.hal
+ delete mode 100644 interfaces/huawei/hardware/perfgenius/2.0/types.hal
+ delete mode 100644 interfaces/huawei/hardware/sensors/1.0/Android.bp
+ delete mode 100644 interfaces/huawei/hardware/sensors/1.0/ISensors.hal
+ delete mode 100755 interfaces/updates-makefiles.sh
+ delete mode 100644 ir/Android.bp
+ delete mode 100644 ir/android.hardware.ir-service.huawei.rc
+ delete mode 100644 ir/android.hardware.ir-service.huawei.xml
+ delete mode 100644 ir/audio.cpp
+ delete mode 100644 ir/audio.h
+ delete mode 100644 ir/main.cpp
+ delete mode 100644 perf/libiawareperf_client/Android.bp
+ delete mode 100644 perf/libiawareperf_client/IAwarePerfClient.cpp
+ delete mode 100644 perf/libiawareperf_client/IAwarePerfClient.h
+ delete mode 100644 perf/libperfgenius_client/Android.bp
+ delete mode 100644 perf/libperfgenius_client/PerfGenius.cpp
+ delete mode 100644 perf/libperfgenius_client/PerfGenius.h
+
+diff --git a/biometrics/fingerprint/Android.bp b/biometrics/fingerprint/Android.bp
+deleted file mode 100644
+index 7d75b31..0000000
+--- a/biometrics/fingerprint/Android.bp
++++ /dev/null
+@@ -1,22 +0,0 @@
+-cc_binary {
+-    name: "android.hardware.biometrics.fingerprint@2.1-service.huawei",
+-    defaults: ["hidl_defaults"],
+-    init_rc: ["android.hardware.biometrics.fingerprint@2.1-service.huawei.rc"],
+-    vintf_fragments: ["android.hardware.biometrics.fingerprint@2.1-service.huawei.xml"],
+-    vendor: true,
+-    relative_install_path: "hw",
+-    srcs: [
+-        "BiometricsFingerprint.cpp",
+-        "service.cpp",
+-    ],
+-
+-    shared_libs: [
+-        "libcutils",
+-        "liblog",
+-        "libhidlbase",
+-        "libhardware",
+-        "libutils",
+-        "android.hardware.biometrics.fingerprint@2.1",
+-        "vendor.huawei.hardware.biometrics.fingerprint@2.1",
+-    ],
+-}
+diff --git a/biometrics/fingerprint/BiometricsFingerprint.cpp b/biometrics/fingerprint/BiometricsFingerprint.cpp
+deleted file mode 100644
+index 5937f00..0000000
+--- a/biometrics/fingerprint/BiometricsFingerprint.cpp
++++ /dev/null
+@@ -1,359 +0,0 @@
+-/*
+- * Copyright (C) 2017 The Android Open Source Project
+- *
+- * Licensed under the Apache License, Version 2.0 (the "License");
+- * you may not use this file except in compliance with the License.
+- * You may obtain a copy of the License at
+- *
+- *      http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-#define LOG_TAG "android.hardware.biometrics.fingerprint@2.1-service"
+-#define LOG_VERBOSE "android.hardware.biometrics.fingerprint@2.1-service"
+-
+-#include <hardware/hw_auth_token.h>
+-
+-#include <hardware/hardware.h>
+-#include <hardware/fingerprint.h>
+-#include "BiometricsFingerprint.h"
+-
+-#include <inttypes.h>
+-#include <unistd.h>
+-
+-namespace android {
+-namespace hardware {
+-namespace biometrics {
+-namespace fingerprint {
+-namespace V2_1 {
+-namespace implementation {
+-
+-// Supported fingerprint HAL version
+-static const uint16_t kVersion = HARDWARE_MODULE_API_VERSION(2, 1);
+-
+-using RequestStatus =
+-        android::hardware::biometrics::fingerprint::V2_1::RequestStatus;
+-
+-BiometricsFingerprint *BiometricsFingerprint::sInstance = nullptr;
+-
+-BiometricsFingerprint::BiometricsFingerprint() : mClientCallback(nullptr), mDevice(nullptr) {
+-    sInstance = this; // keep track of the most recent instance
+-    mHuaweiExtBiometricsFingerprint = IHuaweiExtBiometricsFingerprint::getService();
+-    mDevice = openHal();
+-    if (!mDevice) {
+-        ALOGE("Can't open HAL module");
+-    }
+-}
+-
+-BiometricsFingerprint::~BiometricsFingerprint() {
+-    ALOGV("~BiometricsFingerprint()");
+-    if (mDevice == nullptr) {
+-        ALOGE("No valid device");
+-        return;
+-    }
+-    int err;
+-    if (0 != (err = mDevice->common.close(
+-            reinterpret_cast<hw_device_t*>(mDevice)))) {
+-        ALOGE("Can't close fingerprint module, error: %d", err);
+-        return;
+-    }
+-    mDevice = nullptr;
+-}
+-
+-Return<RequestStatus> BiometricsFingerprint::ErrorFilter(int32_t error) {
+-    switch(error) {
+-        case 0: return RequestStatus::SYS_OK;
+-        case -2: return RequestStatus::SYS_ENOENT;
+-        case -4: return RequestStatus::SYS_EINTR;
+-        case -5: return RequestStatus::SYS_EIO;
+-        case -11: return RequestStatus::SYS_EAGAIN;
+-        case -12: return RequestStatus::SYS_ENOMEM;
+-        case -13: return RequestStatus::SYS_EACCES;
+-        case -14: return RequestStatus::SYS_EFAULT;
+-        case -16: return RequestStatus::SYS_EBUSY;
+-        case -22: return RequestStatus::SYS_EINVAL;
+-        case -28: return RequestStatus::SYS_ENOSPC;
+-        case -110: return RequestStatus::SYS_ETIMEDOUT;
+-        default:
+-            ALOGE("An unknown error returned from fingerprint vendor library: %d", error);
+-            return RequestStatus::SYS_UNKNOWN;
+-    }
+-}
+-
+-// Translate from errors returned by traditional HAL (see fingerprint.h) to
+-// HIDL-compliant FingerprintError.
+-FingerprintError BiometricsFingerprint::VendorErrorFilter(int32_t error,
+-            int32_t* vendorCode) {
+-    *vendorCode = 0;
+-    switch(error) {
+-        case FINGERPRINT_ERROR_HW_UNAVAILABLE:
+-            return FingerprintError::ERROR_HW_UNAVAILABLE;
+-        case FINGERPRINT_ERROR_UNABLE_TO_PROCESS:
+-            return FingerprintError::ERROR_UNABLE_TO_PROCESS;
+-        case FINGERPRINT_ERROR_TIMEOUT:
+-            return FingerprintError::ERROR_TIMEOUT;
+-        case FINGERPRINT_ERROR_NO_SPACE:
+-            return FingerprintError::ERROR_NO_SPACE;
+-        case FINGERPRINT_ERROR_CANCELED:
+-            return FingerprintError::ERROR_CANCELED;
+-        case FINGERPRINT_ERROR_UNABLE_TO_REMOVE:
+-            return FingerprintError::ERROR_UNABLE_TO_REMOVE;
+-        case FINGERPRINT_ERROR_LOCKOUT:
+-            return FingerprintError::ERROR_LOCKOUT;
+-        default:
+-            if (error >= FINGERPRINT_ERROR_VENDOR_BASE) {
+-                // vendor specific code.
+-                *vendorCode = error - FINGERPRINT_ERROR_VENDOR_BASE;
+-                return FingerprintError::ERROR_VENDOR;
+-            }
+-    }
+-    ALOGE("Unknown error from fingerprint vendor library: %d", error);
+-    return FingerprintError::ERROR_UNABLE_TO_PROCESS;
+-}
+-
+-// Translate acquired messages returned by traditional HAL (see fingerprint.h)
+-// to HIDL-compliant FingerprintAcquiredInfo.
+-FingerprintAcquiredInfo BiometricsFingerprint::VendorAcquiredFilter(
+-        int32_t info, int32_t* vendorCode) {
+-    *vendorCode = 0;
+-    switch(info) {
+-        case FINGERPRINT_ACQUIRED_GOOD:
+-            return FingerprintAcquiredInfo::ACQUIRED_GOOD;
+-        case FINGERPRINT_ACQUIRED_PARTIAL:
+-            return FingerprintAcquiredInfo::ACQUIRED_PARTIAL;
+-        case FINGERPRINT_ACQUIRED_INSUFFICIENT:
+-            return FingerprintAcquiredInfo::ACQUIRED_INSUFFICIENT;
+-        case FINGERPRINT_ACQUIRED_IMAGER_DIRTY:
+-            return FingerprintAcquiredInfo::ACQUIRED_IMAGER_DIRTY;
+-        case FINGERPRINT_ACQUIRED_TOO_SLOW:
+-            return FingerprintAcquiredInfo::ACQUIRED_TOO_SLOW;
+-        case FINGERPRINT_ACQUIRED_TOO_FAST:
+-            return FingerprintAcquiredInfo::ACQUIRED_TOO_FAST;
+-        default:
+-            if (info >= FINGERPRINT_ACQUIRED_VENDOR_BASE) {
+-                // vendor specific code.
+-                *vendorCode = info - FINGERPRINT_ACQUIRED_VENDOR_BASE;
+-                return FingerprintAcquiredInfo::ACQUIRED_VENDOR;
+-            }
+-    }
+-    ALOGE("Unknown acquiredmsg from fingerprint vendor library: %d", info);
+-    return FingerprintAcquiredInfo::ACQUIRED_INSUFFICIENT;
+-}
+-
+-Return<uint64_t> BiometricsFingerprint::setNotify(
+-        const sp<IBiometricsFingerprintClientCallback>& clientCallback) {
+-    std::lock_guard<std::mutex> lock(mClientCallbackMutex);
+-    mClientCallback = clientCallback;
+-    // This is here because HAL 2.1 doesn't have a way to propagate a
+-    // unique token for its driver. Subsequent versions should send a unique
+-    // token for each call to setNotify(). This is fine as long as there's only
+-    // one fingerprint device on the platform.
+-    return reinterpret_cast<uint64_t>(mDevice);
+-}
+-
+-Return<uint64_t> BiometricsFingerprint::preEnroll()  {
+-    return mDevice->pre_enroll(mDevice);
+-}
+-
+-Return<RequestStatus> BiometricsFingerprint::enroll(const hidl_array<uint8_t, 69>& hat,
+-        uint32_t gid, uint32_t timeoutSec) {
+-    const hw_auth_token_t* authToken =
+-        reinterpret_cast<const hw_auth_token_t*>(hat.data());
+-    return ErrorFilter(mDevice->enroll(mDevice, authToken, gid, timeoutSec));
+-}
+-
+-Return<RequestStatus> BiometricsFingerprint::postEnroll() {
+-    return ErrorFilter(mDevice->post_enroll(mDevice));
+-}
+-
+-Return<uint64_t> BiometricsFingerprint::getAuthenticatorId() {
+-    return mDevice->get_authenticator_id(mDevice);
+-}
+-
+-Return<RequestStatus> BiometricsFingerprint::cancel() {
+-    return ErrorFilter(mDevice->cancel(mDevice));
+-}
+-
+-Return<RequestStatus> BiometricsFingerprint::enumerate()  {
+-    return ErrorFilter(mDevice->enumerate(mDevice));
+-}
+-
+-Return<RequestStatus> BiometricsFingerprint::remove(uint32_t gid, uint32_t fid) {
+-    return ErrorFilter(mDevice->remove(mDevice, gid, fid));
+-}
+-
+-Return<RequestStatus> BiometricsFingerprint::setActiveGroup(uint32_t gid,
+-        const hidl_string& storePath) {
+-    if (storePath.size() >= PATH_MAX || storePath.size() <= 0) {
+-        ALOGE("Bad path length: %zd", storePath.size());
+-        return RequestStatus::SYS_EINVAL;
+-    }
+-    if (access(storePath.c_str(), W_OK)) {
+-        return RequestStatus::SYS_EINVAL;
+-    }
+-
+-    return ErrorFilter(mDevice->set_active_group(mDevice, gid,
+-                                                    storePath.c_str()));
+-}
+-
+-Return<RequestStatus> BiometricsFingerprint::authenticate(uint64_t operationId,
+-        uint32_t gid) {
+-    return ErrorFilter(mDevice->authenticate(mDevice, operationId, gid));
+-}
+-
+-IBiometricsFingerprint* BiometricsFingerprint::getInstance() {
+-    if (!sInstance) {
+-      sInstance = new BiometricsFingerprint();
+-    }
+-    return sInstance;
+-}
+-
+-fingerprint_device_t* BiometricsFingerprint::openHal() {
+-    int err;
+-    const hw_module_t *hw_mdl = nullptr;
+-    ALOGD("Opening fingerprint hal library...");
+-    if (0 != (err = hw_get_module(FINGERPRINT_HARDWARE_MODULE_ID, &hw_mdl))) {
+-        ALOGE("Can't open fingerprint HW Module, error: %d", err);
+-        return nullptr;
+-    }
+-
+-    if (hw_mdl == nullptr) {
+-        ALOGE("No valid fingerprint module");
+-        return nullptr;
+-    }
+-
+-    fingerprint_module_t const *module =
+-        reinterpret_cast<const fingerprint_module_t*>(hw_mdl);
+-    if (module->common.methods->open == nullptr) {
+-        ALOGE("No valid open method");
+-        return nullptr;
+-    }
+-
+-    hw_device_t *device = nullptr;
+-
+-    if (0 != (err = module->common.methods->open(hw_mdl, nullptr, &device))) {
+-        ALOGE("Can't open fingerprint methods, error: %d", err);
+-        return nullptr;
+-    }
+-
+-    if (kVersion != device->version) {
+-        // enforce version on new devices because of HIDL@2.1 translation layer
+-        ALOGE("Wrong fp version. Expected %d, got %d", kVersion, device->version);
+-        return nullptr;
+-    }
+-
+-    fingerprint_device_t* fp_device =
+-        reinterpret_cast<fingerprint_device_t*>(device);
+-
+-    if (0 != (err =
+-            fp_device->set_notify(fp_device, BiometricsFingerprint::notify))) {
+-        ALOGE("Can't register fingerprint module callback, error: %d", err);
+-        return nullptr;
+-    }
+-
+-    return fp_device;
+-}
+-
+-void BiometricsFingerprint::notify(const fingerprint_msg_t *msg) {
+-    BiometricsFingerprint* thisPtr = static_cast<BiometricsFingerprint*>(
+-            BiometricsFingerprint::getInstance());
+-    std::lock_guard<std::mutex> lock(thisPtr->mClientCallbackMutex);
+-    if (thisPtr == nullptr || thisPtr->mClientCallback == nullptr) {
+-        ALOGE("Receiving callbacks before the client callback is registered.");
+-        return;
+-    }
+-    const uint64_t devId = reinterpret_cast<uint64_t>(thisPtr->mDevice);
+-    switch (msg->type) {
+-        case FINGERPRINT_ERROR: {
+-                int32_t vendorCode = 0;
+-                FingerprintError result = VendorErrorFilter(msg->data.error, &vendorCode);
+-                ALOGD("onError(%d)", result);
+-                if (!thisPtr->mClientCallback->onError(devId, result, vendorCode).isOk()) {
+-                    ALOGE("failed to invoke fingerprint onError callback");
+-                }
+-            }
+-            break;
+-        case FINGERPRINT_ACQUIRED: {
+-                int32_t vendorCode = 0;
+-                FingerprintAcquiredInfo result =
+-                    VendorAcquiredFilter(msg->data.acquired.acquired_info, &vendorCode);
+-                ALOGD("onAcquired(%d)", result);
+-                if (!thisPtr->mClientCallback->onAcquired(devId, result, vendorCode).isOk()) {
+-                    ALOGE("failed to invoke fingerprint onAcquired callback");
+-                }
+-            }
+-            break;
+-        case FINGERPRINT_TEMPLATE_ENROLLING:
+-            ALOGD("onEnrollResult(fid=%d, gid=%d, rem=%d)",
+-                msg->data.enroll.finger.fid,
+-                msg->data.enroll.finger.gid,
+-                msg->data.enroll.samples_remaining);
+-            if (!thisPtr->mClientCallback->onEnrollResult(devId,
+-                    msg->data.enroll.finger.fid,
+-                    msg->data.enroll.finger.gid,
+-                    msg->data.enroll.samples_remaining).isOk()) {
+-                ALOGE("failed to invoke fingerprint onEnrollResult callback");
+-            }
+-            break;
+-        case FINGERPRINT_TEMPLATE_REMOVED:
+-            ALOGD("onRemove(fid=%d, gid=%d, rem=%d)",
+-                msg->data.removed.finger.fid,
+-                msg->data.removed.finger.gid,
+-                msg->data.removed.remaining_templates);
+-            if (!thisPtr->mClientCallback->onRemoved(devId,
+-                    msg->data.removed.finger.fid,
+-                    msg->data.removed.finger.gid,
+-                    msg->data.removed.remaining_templates).isOk()) {
+-                ALOGE("failed to invoke fingerprint onRemoved callback");
+-            }
+-            break;
+-        case FINGERPRINT_AUTHENTICATED:
+-            if (msg->data.authenticated.finger.fid != 0) {
+-                ALOGD("onAuthenticated(fid=%d, gid=%d)",
+-                    msg->data.authenticated.finger.fid,
+-                    msg->data.authenticated.finger.gid);
+-                const uint8_t* hat =
+-                    reinterpret_cast<const uint8_t *>(&msg->data.authenticated.hat);
+-                const hidl_vec<uint8_t> token(
+-                    std::vector<uint8_t>(hat, hat + sizeof(msg->data.authenticated.hat)));
+-                if (!thisPtr->mClientCallback->onAuthenticated(devId,
+-                        msg->data.authenticated.finger.fid,
+-                        msg->data.authenticated.finger.gid,
+-                        token).isOk()) {
+-                    ALOGE("failed to invoke fingerprint onAuthenticated callback");
+-                }
+-            } else {
+-                // Not a recognized fingerprint
+-                if (!thisPtr->mClientCallback->onAuthenticated(devId,
+-                        msg->data.authenticated.finger.fid,
+-                        msg->data.authenticated.finger.gid,
+-                        hidl_vec<uint8_t>()).isOk()) {
+-                    ALOGE("failed to invoke fingerprint onAuthenticated callback");
+-                }
+-            }
+-            break;
+-        case FINGERPRINT_TEMPLATE_ENUMERATING:
+-            ALOGD("onEnumerate(fid=%d, gid=%d, rem=%d)",
+-                msg->data.enumerated.finger.fid,
+-                msg->data.enumerated.finger.gid,
+-                msg->data.enumerated.remaining_templates);
+-            if (!thisPtr->mClientCallback->onEnumerate(devId,
+-                    msg->data.enumerated.finger.fid,
+-                    msg->data.enumerated.finger.gid,
+-                    msg->data.enumerated.remaining_templates).isOk()) {
+-                ALOGE("failed to invoke fingerprint onEnumerate callback");
+-            }
+-            break;
+-    }
+-}
+-
+-} // namespace implementation
+-}  // namespace V2_1
+-}  // namespace fingerprint
+-}  // namespace biometrics
+-}  // namespace hardware
+-}  // namespace android
+diff --git a/biometrics/fingerprint/BiometricsFingerprint.h b/biometrics/fingerprint/BiometricsFingerprint.h
+deleted file mode 100644
+index e00b3a8..0000000
+--- a/biometrics/fingerprint/BiometricsFingerprint.h
++++ /dev/null
+@@ -1,91 +0,0 @@
+-/*
+- * Copyright (C) 2017 The Android Open Source Project
+- *
+- * Licensed under the Apache License, Version 2.0 (the "License");
+- * you may not use this file except in compliance with the License.
+- * You may obtain a copy of the License at
+- *
+- *      http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-
+-#ifndef ANDROID_HARDWARE_BIOMETRICS_FINGERPRINT_V2_1_BIOMETRICSFINGERPRINT_H
+-#define ANDROID_HARDWARE_BIOMETRICS_FINGERPRINT_V2_1_BIOMETRICSFINGERPRINT_H
+-
+-#include <log/log.h>
+-#include <android/log.h>
+-#include <hardware/hardware.h>
+-#include <hardware/fingerprint.h>
+-#include <hidl/MQDescriptor.h>
+-#include <hidl/Status.h>
+-#include <android/hardware/biometrics/fingerprint/2.1/IBiometricsFingerprint.h>
+-
+-#include <vendor/huawei/hardware/biometrics/fingerprint/2.1/IExtBiometricsFingerprint.h>
+-
+-using IHuaweiExtBiometricsFingerprint =
+-        vendor::huawei::hardware::biometrics::fingerprint::V2_1::IExtBiometricsFingerprint;
+-using ::vendor::huawei::hardware::biometrics::fingerprint::V2_1::IFidoAuthenticationCallback;
+-
+-namespace android {
+-namespace hardware {
+-namespace biometrics {
+-namespace fingerprint {
+-namespace V2_1 {
+-namespace implementation {
+-
+-using ::android::hardware::biometrics::fingerprint::V2_1::IBiometricsFingerprint;
+-using ::android::hardware::biometrics::fingerprint::V2_1::IBiometricsFingerprintClientCallback;
+-using ::android::hardware::biometrics::fingerprint::V2_1::RequestStatus;
+-using ::android::hardware::Return;
+-using ::android::hardware::Void;
+-using ::android::hardware::hidl_vec;
+-using ::android::hardware::hidl_string;
+-using ::android::sp;
+-
+-struct BiometricsFingerprint : public IBiometricsFingerprint {
+-public:
+-    BiometricsFingerprint();
+-    ~BiometricsFingerprint();
+-
+-    // Method to wrap legacy HAL with BiometricsFingerprint class
+-    static IBiometricsFingerprint* getInstance();
+-
+-    // Methods from ::android::hardware::biometrics::fingerprint::V2_1::IBiometricsFingerprint follow.
+-    Return<uint64_t> setNotify(const sp<IBiometricsFingerprintClientCallback>& clientCallback) override;
+-    Return<uint64_t> preEnroll() override;
+-    Return<RequestStatus> enroll(const hidl_array<uint8_t, 69>& hat, uint32_t gid, uint32_t timeoutSec) override;
+-    Return<RequestStatus> postEnroll() override;
+-    Return<uint64_t> getAuthenticatorId() override;
+-    Return<RequestStatus> cancel() override;
+-    Return<RequestStatus> enumerate() override;
+-    Return<RequestStatus> remove(uint32_t gid, uint32_t fid) override;
+-    Return<RequestStatus> setActiveGroup(uint32_t gid, const hidl_string& storePath) override;
+-    Return<RequestStatus> authenticate(uint64_t operationId, uint32_t gid) override;
+-
+-private:
+-    static fingerprint_device_t* openHal();
+-    static void notify(const fingerprint_msg_t *msg); /* Static callback for legacy HAL implementation */
+-    static Return<RequestStatus> ErrorFilter(int32_t error);
+-    static FingerprintError VendorErrorFilter(int32_t error, int32_t* vendorCode);
+-    static FingerprintAcquiredInfo VendorAcquiredFilter(int32_t error, int32_t* vendorCode);
+-    static BiometricsFingerprint* sInstance;
+-
+-    std::mutex mClientCallbackMutex;
+-    sp<IHuaweiExtBiometricsFingerprint> mHuaweiExtBiometricsFingerprint;
+-    sp<IBiometricsFingerprintClientCallback> mClientCallback;
+-    fingerprint_device_t *mDevice;
+-};
+-
+-}  // namespace implementation
+-}  // namespace V2_1
+-}  // namespace fingerprint
+-}  // namespace biometrics
+-}  // namespace hardware
+-}  // namespace android
+-
+-#endif  // ANDROID_HARDWARE_BIOMETRICS_FINGERPRINT_V2_1_BIOMETRICSFINGERPRINT_H
+diff --git a/biometrics/fingerprint/android.hardware.biometrics.fingerprint@2.1-service.huawei.rc b/biometrics/fingerprint/android.hardware.biometrics.fingerprint@2.1-service.huawei.rc
+deleted file mode 100644
+index 40553fe..0000000
+--- a/biometrics/fingerprint/android.hardware.biometrics.fingerprint@2.1-service.huawei.rc
++++ /dev/null
+@@ -1,8 +0,0 @@
+-service vendor.fps_hal /vendor/bin/hw/android.hardware.biometrics.fingerprint@2.1-service.huawei
+-    # "class hal" causes a race condition on some devices due to files created
+-    # in /data. As a workaround, postpone startup until later in boot once
+-    # /data is mounted.
+-    class late_start
+-    user system
+-    group system input uhid
+-    task_profiles ServiceCapacityLow
+diff --git a/biometrics/fingerprint/android.hardware.biometrics.fingerprint@2.1-service.huawei.xml b/biometrics/fingerprint/android.hardware.biometrics.fingerprint@2.1-service.huawei.xml
+deleted file mode 100644
+index 115dd7b..0000000
+--- a/biometrics/fingerprint/android.hardware.biometrics.fingerprint@2.1-service.huawei.xml
++++ /dev/null
+@@ -1,11 +0,0 @@
+-<manifest version="1.0" type="device">
+-    <hal format="hidl">
+-        <name>android.hardware.biometrics.fingerprint</name>
+-        <transport>hwbinder</transport>
+-        <version>2.1</version>
+-        <interface>
+-            <name>IBiometricsFingerprint</name>
+-            <instance>default</instance>
+-        </interface>
+-    </hal>
+-</manifest>
+diff --git a/biometrics/fingerprint/service.cpp b/biometrics/fingerprint/service.cpp
+deleted file mode 100644
+index edfaac4..0000000
+--- a/biometrics/fingerprint/service.cpp
++++ /dev/null
+@@ -1,48 +0,0 @@
+-/*
+- * Copyright (C) 2017 The Android Open Source Project
+- *
+- * Licensed under the Apache License, Version 2.0 (the "License");
+- * you may not use this file except in compliance with the License.
+- * You may obtain a copy of the License at
+- *
+- *      http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-
+-#define LOG_TAG "android.hardware.biometrics.fingerprint@2.1-service"
+-
+-#include <android/log.h>
+-#include <hidl/HidlSupport.h>
+-#include <hidl/HidlTransportSupport.h>
+-#include <android/hardware/biometrics/fingerprint/2.1/IBiometricsFingerprint.h>
+-#include <android/hardware/biometrics/fingerprint/2.1/types.h>
+-#include "BiometricsFingerprint.h"
+-
+-using android::hardware::biometrics::fingerprint::V2_1::IBiometricsFingerprint;
+-using android::hardware::biometrics::fingerprint::V2_1::implementation::BiometricsFingerprint;
+-using android::hardware::configureRpcThreadpool;
+-using android::hardware::joinRpcThreadpool;
+-using android::sp;
+-
+-int main() {
+-    android::sp<IBiometricsFingerprint> bio = BiometricsFingerprint::getInstance();
+-
+-    configureRpcThreadpool(1, true /*callerWillJoin*/);
+-
+-    if (bio != nullptr) {
+-        if (::android::OK != bio->registerAsService()) {
+-            return 1;
+-        }
+-    } else {
+-        ALOGE("Can't create instance of BiometricsFingerprint, nullptr");
+-    }
+-
+-    joinRpcThreadpool();
+-
+-    return 0; // should never get here
+-}
+diff --git a/interfaces/Android.bp b/interfaces/Android.bp
+deleted file mode 100644
+index e02c2d8..0000000
+--- a/interfaces/Android.bp
++++ /dev/null
+@@ -1,4 +0,0 @@
+-hidl_package_root {
+-    name: "vendor.huawei",
+-    path: "hardware/huawei/interfaces/huawei",
+-}
+diff --git a/interfaces/huawei/hardware/biometrics/fingerprint/2.1/Android.bp b/interfaces/huawei/hardware/biometrics/fingerprint/2.1/Android.bp
+deleted file mode 100644
+index 37d8e07..0000000
+--- a/interfaces/huawei/hardware/biometrics/fingerprint/2.1/Android.bp
++++ /dev/null
+@@ -1,16 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.biometrics.fingerprint@2.1",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "IExtBiometricsFingerprint.hal",
+-        "IFidoAuthenticationCallback.hal",
+-    ],
+-    interfaces: [
+-        "android.hardware.biometrics.fingerprint@2.1",
+-        "android.hidl.base@1.0",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/biometrics/fingerprint/2.1/IExtBiometricsFingerprint.hal b/interfaces/huawei/hardware/biometrics/fingerprint/2.1/IExtBiometricsFingerprint.hal
+deleted file mode 100644
+index fbe2199..0000000
+--- a/interfaces/huawei/hardware/biometrics/fingerprint/2.1/IExtBiometricsFingerprint.hal
++++ /dev/null
+@@ -1,34 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.fingerprint@2.1;
+-
+-import android.hardware.biometrics.fingerprint@2.1::IBiometricsFingerprint;
+-import IFidoAuthenticationCallback;
+-
+-interface IExtBiometricsFingerprint extends android.hardware.biometrics.fingerprint@2.1::IBiometricsFingerprint {
+-    checkNeedCalibrateFingerPrint() generates (int32_t sensor_calibration_status);
+-
+-    checkNeedReEnrollFinger() generates (int32_t checkNeedEnroll);
+-
+-    getFpOldData() generates (vec<int32_t> fingerId);
+-
+-    getTokenLen() generates (int32_t tokenLen);
+-
+-    removeUserData(uint32_t gid, string storePath) generates (int32_t debugErrno);
+-
+-    sendCmdToHal(uint32_t cmdId) generates (int32_t result);
+-
+-    setCalibrateMode(uint32_t do_sensor_calibration) generates (int32_t setModeStatus);
+-
+-    setKidsFingerprint(uint32_t fingerId) generates (int32_t result);
+-
+-    setLivenessSwitch(uint32_t needLivenessAuthentication) generates (int32_t debugErrno);
+-
+-    updateSecurityId(uint64_t security_id) generates (int32_t debugErrno);
+-
+-    verifyUser(IFidoAuthenticationCallback fidoClientCallback, uint32_t groupId, string aaid, vec<uint8_t> nonce) generates (int32_t debugErrno);
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/fingerprint/2.1/IFidoAuthenticationCallback.hal b/interfaces/huawei/hardware/biometrics/fingerprint/2.1/IFidoAuthenticationCallback.hal
+deleted file mode 100644
+index 2f4d19f..0000000
+--- a/interfaces/huawei/hardware/biometrics/fingerprint/2.1/IFidoAuthenticationCallback.hal
++++ /dev/null
+@@ -1,11 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.fingerprint@2.1;
+-
+-interface IFidoAuthenticationCallback {
+-    oneway onUserVerificationResult(uint32_t result, uint64_t opId, vec<uint8_t> userId, vec<uint8_t> encapsulatedResult);
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/fingerprint/2.2/Android.bp b/interfaces/huawei/hardware/biometrics/fingerprint/2.2/Android.bp
+deleted file mode 100644
+index c9f5a2c..0000000
+--- a/interfaces/huawei/hardware/biometrics/fingerprint/2.2/Android.bp
++++ /dev/null
+@@ -1,17 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.biometrics.fingerprint@2.2",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "IExtBiometricsFingerprint.hal",
+-        "IFidoAuthenticationCallback.hal",
+-    ],
+-    interfaces: [
+-        "android.hardware.biometrics.fingerprint@2.1",
+-        "android.hidl.base@1.0",
+-        "vendor.huawei.hardware.biometrics.fingerprint@2.1",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/biometrics/fingerprint/2.2/IExtBiometricsFingerprint.hal b/interfaces/huawei/hardware/biometrics/fingerprint/2.2/IExtBiometricsFingerprint.hal
+deleted file mode 100644
+index f6af4d7..0000000
+--- a/interfaces/huawei/hardware/biometrics/fingerprint/2.2/IExtBiometricsFingerprint.hal
++++ /dev/null
+@@ -1,13 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.fingerprint@2.2;
+-
+-import @2.1::IExtBiometricsFingerprint;
+-
+-interface IExtBiometricsFingerprint extends @2.1::IExtBiometricsFingerprint {
+-    sendDataToHal(uint32_t data_type, vec<uint8_t> data) generates (int32_t result);
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/fingerprint/2.2/IFidoAuthenticationCallback.hal b/interfaces/huawei/hardware/biometrics/fingerprint/2.2/IFidoAuthenticationCallback.hal
+deleted file mode 100644
+index 0b8d08d..0000000
+--- a/interfaces/huawei/hardware/biometrics/fingerprint/2.2/IFidoAuthenticationCallback.hal
++++ /dev/null
+@@ -1,12 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.fingerprint@2.2;
+-
+-import @2.1::IFidoAuthenticationCallback;
+-
+-interface IFidoAuthenticationCallback extends @2.1::IFidoAuthenticationCallback {
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.0/Android.bp b/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.0/Android.bp
+deleted file mode 100644
+index a30152c..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.0/Android.bp
++++ /dev/null
+@@ -1,15 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.biometrics.hwfacerecognize@1.0",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "IBiometricsFaceRecognizeClientCallback.hal",
+-        "IBiometricsFaceRecognize.hal",
+-    ],
+-    interfaces: [
+-        "android.hidl.base@1.0",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.0/IBiometricsFaceRecognize.hal b/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.0/IBiometricsFaceRecognize.hal
+deleted file mode 100644
+index 181a71b..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.0/IBiometricsFaceRecognize.hal
++++ /dev/null
+@@ -1,41 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.hwfacerecognize@1.0;
+-
+-import IBiometricsFaceRecognizeClientCallback;
+-
+-interface IBiometricsFaceRecognize {
+-    authenticate(uint64_t operationId, uint32_t gid) generates (int32_t debugErrno);
+-
+-    cancelAuthenticate() generates (int32_t debugErrno);
+-
+-    cancelEnroll() generates (int32_t debugErrno);
+-
+-    cancelInit() generates (int32_t result);
+-
+-    cancelRelease() generates (int32_t result);
+-
+-    cancelRemove() generates (int32_t debugErrno);
+-
+-    enroll(uint8_t hat, uint32_t gid) generates (int32_t debugErrno);
+-
+-    init(string packageName) generates (int32_t result);
+-
+-    postEnroll() generates (int32_t debugErrno);
+-
+-    preEnroll() generates (int64_t authChallenge);
+-
+-    release(string packageName) generates (int32_t result);
+-
+-    remove(int32_t gid, int32_t fid) generates (int32_t debugErrno);
+-
+-    sendImageData(string data) generates (int32_t debugErrno);
+-
+-    setActiveGroup(int32_t gid) generates (vec<int32_t> faceId);
+-
+-    setNotify(IBiometricsFaceRecognizeClientCallback clientCallback) generates (int64_t deviceId);
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.0/IBiometricsFaceRecognizeClientCallback.hal b/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.0/IBiometricsFaceRecognizeClientCallback.hal
+deleted file mode 100644
+index 5d519c1..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.0/IBiometricsFaceRecognizeClientCallback.hal
++++ /dev/null
+@@ -1,25 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.hwfacerecognize@1.0;
+-
+-interface IBiometricsFaceRecognizeClientCallback {
+-    oneway onAuthenticationAcquired(uint32_t acquiredInfo);
+-
+-    oneway onAuthenticationResult(uint32_t userId, uint32_t errorCode);
+-
+-    oneway onCancel(uint32_t cancelType);
+-
+-    oneway onEnrollAcquired(uint32_t acquiredInfo, uint32_t process);
+-
+-    oneway onEnrollResult(uint32_t faceId, uint32_t userId, uint32_t errorCode);
+-
+-    oneway onInitResult(uint32_t errorCode);
+-
+-    oneway onReleaseResult(uint32_t errorCode);
+-
+-    oneway onRemovedResult(uint32_t userId, uint32_t errorCode);
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.1/Android.bp b/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.1/Android.bp
+deleted file mode 100644
+index 7b1f98e..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.1/Android.bp
++++ /dev/null
+@@ -1,16 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.biometrics.hwfacerecognize@1.1",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "IBiometricsFaceRecognizeClientCallback.hal",
+-        "IBiometricsFaceRecognize.hal",
+-    ],
+-    interfaces: [
+-        "android.hidl.base@1.0",
+-        "vendor.huawei.hardware.biometrics.hwfacerecognize@1.0",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.1/IBiometricsFaceRecognize.hal b/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.1/IBiometricsFaceRecognize.hal
+deleted file mode 100644
+index 6fa67ab..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.1/IBiometricsFaceRecognize.hal
++++ /dev/null
+@@ -1,23 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.hwfacerecognize@1.1;
+-
+-import @1.0::IBiometricsFaceRecognize;
+-
+-interface IBiometricsFaceRecognize extends @1.0::IBiometricsFaceRecognize {
+-    getAngleDim() generates (int32_t result);
+-
+-    getUvt() generates (int32_t result, int32_t faceid, vec<int8_t> uvt, vec<int8_t> reserve);
+-
+-    prepare(vec<uint8_t> aaid, vec<uint8_t> nonce, vec<uint8_t> extra) generates (int32_t result);
+-
+-    sendCommand(uint32_t cmd, vec<uint8_t> param) generates (int32_t result);
+-
+-    setFlag(uint32_t flag) generates (int32_t result);
+-
+-    setSecureFaceMode(uint32_t mode) generates (int32_t result);
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.1/IBiometricsFaceRecognizeClientCallback.hal b/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.1/IBiometricsFaceRecognizeClientCallback.hal
+deleted file mode 100644
+index c32a0ee..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.1/IBiometricsFaceRecognizeClientCallback.hal
++++ /dev/null
+@@ -1,12 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.hwfacerecognize@1.1;
+-
+-import @1.0::IBiometricsFaceRecognizeClientCallback;
+-
+-interface IBiometricsFaceRecognizeClientCallback extends @1.0::IBiometricsFaceRecognizeClientCallback {
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.2/Android.bp b/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.2/Android.bp
+deleted file mode 100644
+index 98c6fa8..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.2/Android.bp
++++ /dev/null
+@@ -1,17 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.biometrics.hwfacerecognize@1.2",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "IBiometricsFaceRecognizeClientCallback.hal",
+-        "IBiometricsFaceRecognize.hal",
+-    ],
+-    interfaces: [
+-        "android.hidl.base@1.0",
+-        "vendor.huawei.hardware.biometrics.hwfacerecognize@1.0",
+-        "vendor.huawei.hardware.biometrics.hwfacerecognize@1.1",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.2/IBiometricsFaceRecognize.hal b/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.2/IBiometricsFaceRecognize.hal
+deleted file mode 100644
+index 6183e48..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.2/IBiometricsFaceRecognize.hal
++++ /dev/null
+@@ -1,13 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.hwfacerecognize@1.2;
+-
+-import @1.1::IBiometricsFaceRecognize;
+-
+-interface IBiometricsFaceRecognize extends @1.1::IBiometricsFaceRecognize {
+-    getStatus() generates (int32_t result, int32_t status1, int32_t status2, vec<int8_t> extra);
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.2/IBiometricsFaceRecognizeClientCallback.hal b/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.2/IBiometricsFaceRecognizeClientCallback.hal
+deleted file mode 100644
+index 639c917..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.2/IBiometricsFaceRecognizeClientCallback.hal
++++ /dev/null
+@@ -1,12 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.hwfacerecognize@1.2;
+-
+-import @1.1::IBiometricsFaceRecognizeClientCallback;
+-
+-interface IBiometricsFaceRecognizeClientCallback extends @1.1::IBiometricsFaceRecognizeClientCallback {
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.3/Android.bp b/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.3/Android.bp
+deleted file mode 100644
+index b2b86ac..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.3/Android.bp
++++ /dev/null
+@@ -1,19 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.biometrics.hwfacerecognize@1.3",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "IBiometricsFaceRecognizeClientCallback.hal",
+-        "IBiometricsFaceRecognizeDataCallback.hal",
+-        "IBiometricsFaceRecognize.hal",
+-    ],
+-    interfaces: [
+-        "android.hidl.base@1.0",
+-        "vendor.huawei.hardware.biometrics.hwfacerecognize@1.0",
+-        "vendor.huawei.hardware.biometrics.hwfacerecognize@1.1",
+-        "vendor.huawei.hardware.biometrics.hwfacerecognize@1.2",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.3/IBiometricsFaceRecognize.hal b/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.3/IBiometricsFaceRecognize.hal
+deleted file mode 100644
+index 1f4f9ac..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.3/IBiometricsFaceRecognize.hal
++++ /dev/null
+@@ -1,18 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.hwfacerecognize@1.3;
+-
+-import @1.2::IBiometricsFaceRecognize;
+-import IBiometricsFaceRecognizeDataCallback;
+-
+-interface IBiometricsFaceRecognize extends @1.2::IBiometricsFaceRecognize {
+-    sendBigData(uint32_t dataType, uint32_t dataSize, handle memHdl, vec<uint8_t> extra) generates (int32_t result);
+-
+-    sendData(uint32_t dataType, vec<uint8_t> data, vec<uint8_t> extra) generates (int32_t result);
+-
+-    setDataCallback(IBiometricsFaceRecognizeDataCallback callback) generates (int32_t result);
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.3/IBiometricsFaceRecognizeClientCallback.hal b/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.3/IBiometricsFaceRecognizeClientCallback.hal
+deleted file mode 100644
+index 01ddc19..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.3/IBiometricsFaceRecognizeClientCallback.hal
++++ /dev/null
+@@ -1,12 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.hwfacerecognize@1.3;
+-
+-import @1.2::IBiometricsFaceRecognizeClientCallback;
+-
+-interface IBiometricsFaceRecognizeClientCallback extends @1.2::IBiometricsFaceRecognizeClientCallback {
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.3/IBiometricsFaceRecognizeDataCallback.hal b/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.3/IBiometricsFaceRecognizeDataCallback.hal
+deleted file mode 100644
+index 2715113..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwfacerecognize/1.3/IBiometricsFaceRecognizeDataCallback.hal
++++ /dev/null
+@@ -1,13 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.hwfacerecognize@1.3;
+-
+-interface IBiometricsFaceRecognizeDataCallback {
+-    sendBigData(uint32_t dataType, uint32_t dataSize, handle memHdl, vec<uint8_t> extra) generates (int32_t result);
+-
+-    sendData(uint32_t dataType, vec<uint8_t> data, vec<uint8_t> extra) generates (int32_t result);
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/hwfacerecognize/2.0/Android.bp b/interfaces/huawei/hardware/biometrics/hwfacerecognize/2.0/Android.bp
+deleted file mode 100644
+index 7db0059..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwfacerecognize/2.0/Android.bp
++++ /dev/null
+@@ -1,20 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.biometrics.hwfacerecognize@2.0",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "IBiometricsFaceRecognizeClientCallback.hal",
+-        "IBiometricsFaceRecognizeDataCallback.hal",
+-        "IBiometricsFaceRecognize.hal",
+-    ],
+-    interfaces: [
+-        "android.hidl.base@1.0",
+-        "vendor.huawei.hardware.biometrics.hwfacerecognize@1.0",
+-        "vendor.huawei.hardware.biometrics.hwfacerecognize@1.1",
+-        "vendor.huawei.hardware.biometrics.hwfacerecognize@1.2",
+-        "vendor.huawei.hardware.biometrics.hwfacerecognize@1.3",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/biometrics/hwfacerecognize/2.0/IBiometricsFaceRecognize.hal b/interfaces/huawei/hardware/biometrics/hwfacerecognize/2.0/IBiometricsFaceRecognize.hal
+deleted file mode 100644
+index 28fde83..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwfacerecognize/2.0/IBiometricsFaceRecognize.hal
++++ /dev/null
+@@ -1,12 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.hwfacerecognize@2.0;
+-
+-import @1.3::IBiometricsFaceRecognize;
+-
+-interface IBiometricsFaceRecognize extends @1.3::IBiometricsFaceRecognize {
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/hwfacerecognize/2.0/IBiometricsFaceRecognizeClientCallback.hal b/interfaces/huawei/hardware/biometrics/hwfacerecognize/2.0/IBiometricsFaceRecognizeClientCallback.hal
+deleted file mode 100644
+index 1378478..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwfacerecognize/2.0/IBiometricsFaceRecognizeClientCallback.hal
++++ /dev/null
+@@ -1,12 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.hwfacerecognize@2.0;
+-
+-import @1.3::IBiometricsFaceRecognizeClientCallback;
+-
+-interface IBiometricsFaceRecognizeClientCallback extends @1.3::IBiometricsFaceRecognizeClientCallback {
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/hwfacerecognize/2.0/IBiometricsFaceRecognizeDataCallback.hal b/interfaces/huawei/hardware/biometrics/hwfacerecognize/2.0/IBiometricsFaceRecognizeDataCallback.hal
+deleted file mode 100644
+index 1ede59a..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwfacerecognize/2.0/IBiometricsFaceRecognizeDataCallback.hal
++++ /dev/null
+@@ -1,12 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.hwfacerecognize@2.0;
+-
+-import @1.3::IBiometricsFaceRecognizeDataCallback;
+-
+-interface IBiometricsFaceRecognizeDataCallback extends @1.3::IBiometricsFaceRecognizeDataCallback {
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/1.0/Android.bp b/interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/1.0/Android.bp
+deleted file mode 100644
+index cf56cd3..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/1.0/Android.bp
++++ /dev/null
+@@ -1,15 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.biometrics.hwsecurefacerecognize@1.0",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "types.hal",
+-        "ISecureBiometricsFaceRecognize.hal",
+-    ],
+-    interfaces: [
+-        "android.hidl.base@1.0",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/1.0/ISecureBiometricsFaceRecognize.hal b/interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/1.0/ISecureBiometricsFaceRecognize.hal
+deleted file mode 100644
+index 44f6ce3..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/1.0/ISecureBiometricsFaceRecognize.hal
++++ /dev/null
+@@ -1,11 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.hwsecurefacerecognize@1.0;
+-
+-interface ISecureBiometricsFaceRecognize {
+-    oneway sendCameraImage(vec<ImageStream> imageHandle);
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/1.0/types.hal b/interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/1.0/types.hal
+deleted file mode 100644
+index 5b6616e..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/1.0/types.hal
++++ /dev/null
+@@ -1,14 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.hwsecurefacerecognize@1.0;
+-
+-struct ImageStream {
+-    // ToDo: Find out the params names
+-    uint64_t metadata1;
+-    uint64_t metadata2;
+-    handle streamHandle;
+-};
+diff --git a/interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/2.0/Android.bp b/interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/2.0/Android.bp
+deleted file mode 100644
+index 1c55205..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/2.0/Android.bp
++++ /dev/null
+@@ -1,15 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.biometrics.hwsecurefacerecognize@2.0",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "ISecureBiometricsFaceRecognize.hal",
+-    ],
+-    interfaces: [
+-        "android.hidl.base@1.0",
+-        "vendor.huawei.hardware.biometrics.hwsecurefacerecognize@1.0",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/2.0/ISecureBiometricsFaceRecognize.hal b/interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/2.0/ISecureBiometricsFaceRecognize.hal
+deleted file mode 100644
+index 7b18565..0000000
+--- a/interfaces/huawei/hardware/biometrics/hwsecurefacerecognize/2.0/ISecureBiometricsFaceRecognize.hal
++++ /dev/null
+@@ -1,14 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.biometrics.hwsecurefacerecognize@2.0;
+-
+-import @1.0::ISecureBiometricsFaceRecognize;
+-import @1.0::types;
+-
+-interface ISecureBiometricsFaceRecognize extends @1.0::ISecureBiometricsFaceRecognize {
+-    oneway sendCameraImage_V1_1(vec<ImageStream> imageHandle);
+-};
+diff --git a/interfaces/huawei/hardware/camera/cfgsvr/1.0/Android.bp b/interfaces/huawei/hardware/camera/cfgsvr/1.0/Android.bp
+deleted file mode 100644
+index 76e8733..0000000
+--- a/interfaces/huawei/hardware/camera/cfgsvr/1.0/Android.bp
++++ /dev/null
+@@ -1,16 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.camera.cfgsvr@1.0",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "types.hal",
+-        "IHwCamCfgSvr.hal",
+-        "IHwCamCfgSvrListener.hal",
+-    ],
+-    interfaces: [
+-        "android.hidl.base@1.0",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/camera/cfgsvr/1.0/IHwCamCfgSvr.hal b/interfaces/huawei/hardware/camera/cfgsvr/1.0/IHwCamCfgSvr.hal
+deleted file mode 100644
+index 71dc88a..0000000
+--- a/interfaces/huawei/hardware/camera/cfgsvr/1.0/IHwCamCfgSvr.hal
++++ /dev/null
+@@ -1,23 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.camera.cfgsvr@1.0;
+-
+-import IHwCamCfgSvrListener;
+-
+-interface IHwCamCfgSvr {
+-    oneway preLaunch(int32_t pipelineId);
+-
+-    oneway sendCommand(int32_t commandId, int32_t commandParam1, int32_t commandParam2);
+-
+-    oneway sendBlockParam(int32_t commandId, int32_t valueCount, vec<int32_t> values);
+-
+-    oneway registerListener(IHwCamCfgSvrListener listener, int32_t listenerId);
+-
+-    oneway checkIdentifyCode();
+-
+-    oneway unregisterListener(IHwCamCfgSvrListener listener);
+-};
+diff --git a/interfaces/huawei/hardware/camera/cfgsvr/1.0/IHwCamCfgSvrListener.hal b/interfaces/huawei/hardware/camera/cfgsvr/1.0/IHwCamCfgSvrListener.hal
+deleted file mode 100644
+index c274045..0000000
+--- a/interfaces/huawei/hardware/camera/cfgsvr/1.0/IHwCamCfgSvrListener.hal
++++ /dev/null
+@@ -1,13 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.camera.cfgsvr@1.0;
+-
+-interface IHwCamCfgSvrListener {
+-    oneway onHwPostProcStatus(uint32_t statusCode);
+-
+-    oneway onHwPostProcCompleted(HwPostProcResult result);
+-};
+diff --git a/interfaces/huawei/hardware/camera/cfgsvr/1.0/types.hal b/interfaces/huawei/hardware/camera/cfgsvr/1.0/types.hal
+deleted file mode 100644
+index d1a8b94..0000000
+--- a/interfaces/huawei/hardware/camera/cfgsvr/1.0/types.hal
++++ /dev/null
+@@ -1,15 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.camera.cfgsvr@1.0;
+-
+-struct HwPostProcResult {
+-    int32_t status;
+-    int32_t grade;
+-    int32_t frameNum;
+-    string fileName;
+-    vec<uint8_t> buffer;
+-};
+diff --git a/interfaces/huawei/hardware/camera/cfgsvr/1.1/Android.bp b/interfaces/huawei/hardware/camera/cfgsvr/1.1/Android.bp
+deleted file mode 100644
+index 5f64199..0000000
+--- a/interfaces/huawei/hardware/camera/cfgsvr/1.1/Android.bp
++++ /dev/null
+@@ -1,17 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.camera.cfgsvr@1.1",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "types.hal",
+-        "IHwCamCfgSvr.hal",
+-        "IHwCamCfgSvrListener.hal",
+-    ],
+-    interfaces: [
+-        "android.hidl.base@1.0",
+-        "vendor.huawei.hardware.camera.cfgsvr@1.0",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/camera/cfgsvr/1.1/IHwCamCfgSvr.hal b/interfaces/huawei/hardware/camera/cfgsvr/1.1/IHwCamCfgSvr.hal
+deleted file mode 100644
+index df035ea..0000000
+--- a/interfaces/huawei/hardware/camera/cfgsvr/1.1/IHwCamCfgSvr.hal
++++ /dev/null
+@@ -1,18 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.camera.cfgsvr@1.1;
+-
+-import IHwCamCfgSvrListener;
+-import @1.0::IHwCamCfgSvr;
+-
+-interface IHwCamCfgSvr extends @1.0::IHwCamCfgSvr {
+-    oneway sendStringCommand(string commandId, string commandParam1, string commandParam2);
+-
+-    oneway registerListener_1_1(IHwCamCfgSvrListener listener, int32_t listenerId);
+-
+-    oneway unregisterListener_1_1(IHwCamCfgSvrListener listener);
+-};
+diff --git a/interfaces/huawei/hardware/camera/cfgsvr/1.1/IHwCamCfgSvrListener.hal b/interfaces/huawei/hardware/camera/cfgsvr/1.1/IHwCamCfgSvrListener.hal
+deleted file mode 100644
+index 0292c1f..0000000
+--- a/interfaces/huawei/hardware/camera/cfgsvr/1.1/IHwCamCfgSvrListener.hal
++++ /dev/null
+@@ -1,16 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.camera.cfgsvr@1.1;
+-
+-import @1.0::types;
+-import @1.0::IHwCamCfgSvrListener;
+-
+-interface IHwCamCfgSvrListener extends @1.0::IHwCamCfgSvrListener {
+-    oneway onHwImageStreamCompleted(vec<ImageStream> imageHandle);
+-
+-    oneway onHwPostProcCompleted_1_1(HwPostProcResult result);
+-};
+diff --git a/interfaces/huawei/hardware/camera/cfgsvr/1.1/types.hal b/interfaces/huawei/hardware/camera/cfgsvr/1.1/types.hal
+deleted file mode 100644
+index 50b9b80..0000000
+--- a/interfaces/huawei/hardware/camera/cfgsvr/1.1/types.hal
++++ /dev/null
+@@ -1,16 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.camera.cfgsvr@1.1;
+-
+-import @1.0::types;
+-
+-struct ImageStream {
+-    // ToDo: Find out the params names
+-    uint64_t metadata1;
+-    uint64_t metadata2;
+-    handle streamHandle;
+-};
+diff --git a/interfaces/huawei/hardware/hwfactoryinterface/1.0/Android.bp b/interfaces/huawei/hardware/hwfactoryinterface/1.0/Android.bp
+deleted file mode 100644
+index 7423741..0000000
+--- a/interfaces/huawei/hardware/hwfactoryinterface/1.0/Android.bp
++++ /dev/null
+@@ -1,15 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.hwfactoryinterface@1.0",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "types.hal",
+-        "IHwFactoryInterface.hal",
+-    ],
+-    interfaces: [
+-        "android.hidl.base@1.0",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/hwfactoryinterface/1.0/IHwFactoryInterface.hal b/interfaces/huawei/hardware/hwfactoryinterface/1.0/IHwFactoryInterface.hal
+deleted file mode 100644
+index 2a80b50..0000000
+--- a/interfaces/huawei/hardware/hwfactoryinterface/1.0/IHwFactoryInterface.hal
++++ /dev/null
+@@ -1,113 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.hwfactoryinterface@1.0;
+-
+-interface IHwFactoryInterface {
+-    isFactoryVersion() generates (bool isFactoryVersion);
+-
+-    getManufactureFileName() generates (int32_t ret, string name);
+-
+-    setMmiResult(int32_t type, int32_t result) generates (int32_t ret);    
+-
+-    getDeviceInfo(int32_t id) generates (int32_t ret, string value);
+-
+-    setDeviceInfo(int32_t id, string value) generates (int32_t ret);
+-
+-    getTestResult(int32_t testId) generates (int32_t ret, string result);
+-
+-    setTestResult(int32_t testId, string result) generates (int32_t ret);
+-
+-    getVersionAndTime(int32_t id) generates (int32_t ret, string result);
+-
+-    getNvBackupResult() generates (int32_t ret);
+-
+-    getBackgroundDebugMode() generates (int32_t mode);
+-
+-    setBackgroundDebugMode(int32_t mode, string password) generates (int32_t result);
+-
+-    getLogState(int32_t logId) generates (bool state);
+-
+-    setLogState(int32_t logId, bool state) generates (int32_t ret);
+-
+-    getFuseState() generates (int32_t state);
+-
+-    verifySecbootKey(string key) generates (int32_t ret);
+-
+-    getSimlockDetail() generates (int32_t ret, string state); 
+-
+-    getBoundPlmnInfo(int32_t id, uint32_t resultLen) generates (int32_t ret, string result);
+-
+-    setCalibrationResult(int32_t type, int32_t result) generates (int32_t ret);
+-
+-    setCommandResult(string target, string cmd, int32_t maxSize) generates (int32_t ret, string buf);
+-
+-    getMmiDeviceFeaturesCheckResult(int32_t deviceId) generates (int32_t ret);
+-
+-    getMmiDeviceSelfCheckResult() generates (int32_t ret, string result);
+-
+-    getI2cCheckInfo(int32_t len) generates (int32_t ret, string testResult, string appParaList);
+-
+-    usbPlugControl(string testScene) generates (int32_t ret, string out);
+-
+-    rtFpgaTest(string testScene, int32_t len) generates (int32_t ret, string out);
+-
+-    rtWatchdogCtrl(string status) generates (int32_t ret, string out);
+-
+-    rtJtagCtrl(string status) generates (int32_t ret, string out);
+-
+-    rtSocTest(string testScene, string params) generates (int32_t ret, string out);
+-
+-    rtSateAgingTest(string params, string status) generates (int32_t ret, string out);
+-
+-    rtGetSocInfo(string testScene) generates (int32_t ret, string out);
+-
+-    rtSetSocInfo(string testScene, string params) generates (int32_t ret);
+-
+-    lockBigCpu(int32_t lockOrRelease) generates (int32_t ret);
+-
+-    setLightSleep(int32_t onOrOff) generates (int32_t ret);
+-
+-    getApparatusModel(int32_t apparatusId, int32_t len) generates (int32_t ret, string buf);
+-
+-    voltageDetect(string testScene, string para, string status) generates (int32_t ret, string testResult);
+-
+-    socVoltageOffset(string volTarget, string freq, string offsetValue) generates (int32_t ret, string out);
+-
+-    setHiseePowerctrl(int32_t onOff) generates (int32_t ret);
+-
+-    rtDDRTest(string testScene, string params, string status) generates (int32_t ret, string out);
+-
+-    rtMapperTest(string status) generates (int32_t ret, string out);
+-
+-    rtEmmcStressAgingTest(string testScene, string params, string status) generates (int32_t ret, string out);
+-
+-    rtUfsAgingTest(string testScene) generates (int32_t ret, string out);
+-
+-    rtStorageJoblessTest(string testScene, string params) generates (int32_t ret, string out);
+-
+-    rtStorageTestJudge(string testScene) generates (int32_t ret, string out);
+-
+-    setWifiCommand(string testScene, string cmd, int32_t maxSize) generates (bool success, string buf);
+-
+-    connGetChecktimeOfChipcheck(int32_t type, string reserved) generates (bool success, vec<uint32_t> timeout, string outReserved);
+-
+-    connGetChipcheckResult(int32_t type, string reserved) generates (bool success, string errMsg, string outReserved);
+-
+-    connChipcheck(int32_t type, string reserved) generates (bool success, string errMsg, string outReserved);
+-
+-    sendFmdOperation(FmdCmdData cmd) generates (int32_t ret);
+-
+-    sendFmdData(FmdMsg msg) generates (int32_t ret);
+-
+-    socVoltageOffsetByID(int32_t testId) generates (int32_t ret, string out);
+-
+-    ReleaseFacHidlResource() generates (int32_t ret);
+-
+-    vr_command_test(string buf, int32_t inLen, int32_t padding, int32_t outLen) generates (int32_t ret, string out);
+-
+-    hwGetDeviceId(int32_t type, int32_t idLen) generates (int32_t ret, string id);
+-};
+diff --git a/interfaces/huawei/hardware/hwfactoryinterface/1.0/types.hal b/interfaces/huawei/hardware/hwfactoryinterface/1.0/types.hal
+deleted file mode 100644
+index bed4459..0000000
+--- a/interfaces/huawei/hardware/hwfactoryinterface/1.0/types.hal
++++ /dev/null
+@@ -1,40 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.hwfactoryinterface@1.0;
+-
+-struct FmdCmdData {
+-    string bsn;
+-    int32_t commandId;
+-    int32_t cycle;
+-    int32_t operation;
+-    string station;
+-    int32_t version;
+-};
+-
+-struct FmdEvent {
+-    string bsn;
+-    int32_t cycle;
+-    string description;
+-    string deviceName;
+-    int32_t errorCode;
+-    string firmware;
+-    int32_t itemId;
+-    string maxThreshold;
+-    string minThreshold;
+-    string result;
+-    string station;
+-    string testName;
+-    string time;
+-    string value;
+-};
+-
+-struct FmdMsg {
+-    int32_t version;
+-    int32_t dataSource;
+-    int32_t numEvents;
+-    vec<FmdEvent> events;
+-};
+diff --git a/interfaces/huawei/hardware/hwfactoryinterface/1.1/Android.bp b/interfaces/huawei/hardware/hwfactoryinterface/1.1/Android.bp
+deleted file mode 100644
+index 243e163..0000000
+--- a/interfaces/huawei/hardware/hwfactoryinterface/1.1/Android.bp
++++ /dev/null
+@@ -1,15 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.hwfactoryinterface@1.1",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "IHwFactoryInterface.hal",
+-    ],
+-    interfaces: [
+-        "android.hidl.base@1.0",
+-        "vendor.huawei.hardware.hwfactoryinterface@1.0",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/hwfactoryinterface/1.1/IHwFactoryInterface.hal b/interfaces/huawei/hardware/hwfactoryinterface/1.1/IHwFactoryInterface.hal
+deleted file mode 100644
+index 9ac491e..0000000
+--- a/interfaces/huawei/hardware/hwfactoryinterface/1.1/IHwFactoryInterface.hal
++++ /dev/null
+@@ -1,35 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.hwfactoryinterface@1.1;
+-
+-import @1.0::IHwFactoryInterface;
+-
+-interface IHwFactoryInterface extends @1.0::IHwFactoryInterface {
+-    oeminfo_Read_reused(int32_t mainIdx, int32_t subIdx, int32_t size) generates (int32_t ret, string out);
+-
+-    oeminfo_write_reused(int32_t mainIdx, int32_t subIdx, int32_t size, string data) generates (int32_t ret);
+-
+-    oeminfo_erase_reused(int32_t mainIdx, int32_t subIdx) generates (int32_t ret);
+-
+-    oeminfo_Read(int32_t idx, int32_t size) generates (int32_t ret, string out);
+-
+-    oeminfo_write(int32_t idx, int32_t size, string data) generates (int32_t ret);
+-
+-    oeminfo_erase(int32_t idx) generates (int32_t ret);
+-
+-    oeminfo_getinfo(int32_t idx) generates (int32_t ret, int32_t totalBlock, int32_t totalByte);
+-
+-    nv_common_write(int32_t idx, string name, int32_t len, string data) generates (int32_t ret);
+-
+-    nv_common_read(int32_t idx, string name, int32_t len) generates (int32_t ret, string out);
+-
+-    getControlFlag(int32_t id, int32_t len) generates (int32_t ret, string buf);
+-
+-    setControlFlag(int32_t id, string flag, int32_t len) generates (int32_t ret);
+-
+-    getManufactureMode() generates (int32_t mode);
+-};
+diff --git a/interfaces/huawei/hardware/hwvibrator/1.0/Android.bp b/interfaces/huawei/hardware/hwvibrator/1.0/Android.bp
+deleted file mode 100644
+index 070c259..0000000
+--- a/interfaces/huawei/hardware/hwvibrator/1.0/Android.bp
++++ /dev/null
+@@ -1,16 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.hwvibrator@1.0",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "types.hal",
+-        "IHWVibrator.hal",
+-    ],
+-    interfaces: [
+-        "android.hardware.vibrator@1.0",
+-        "android.hidl.base@1.0",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/hwvibrator/1.0/IHWVibrator.hal b/interfaces/huawei/hardware/hwvibrator/1.0/IHWVibrator.hal
+deleted file mode 100644
+index 0ee9e4b..0000000
+--- a/interfaces/huawei/hardware/hwvibrator/1.0/IHWVibrator.hal
++++ /dev/null
+@@ -1,13 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.hwvibrator@1.0;
+-
+-import android.hardware.vibrator@1.0::IVibrator;
+-
+-interface IHWVibrator extends android.hardware.vibrator@1.0::IVibrator {
+-  oneway setHWVibrator(Type type);
+-};
+diff --git a/interfaces/huawei/hardware/hwvibrator/1.0/types.hal b/interfaces/huawei/hardware/hwvibrator/1.0/types.hal
+deleted file mode 100644
+index 9e2b43f..0000000
+--- a/interfaces/huawei/hardware/hwvibrator/1.0/types.hal
++++ /dev/null
+@@ -1,11 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.hwvibrator@1.0;
+-
+-enum Type : int32_t {
+-    HAPTIC_STOP
+-};
+diff --git a/interfaces/huawei/hardware/hwvibrator/1.1/Android.bp b/interfaces/huawei/hardware/hwvibrator/1.1/Android.bp
+deleted file mode 100644
+index b248d0b..0000000
+--- a/interfaces/huawei/hardware/hwvibrator/1.1/Android.bp
++++ /dev/null
+@@ -1,16 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.hwvibrator@1.1",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "IHWVibrator.hal",
+-    ],
+-    interfaces: [
+-        "android.hardware.vibrator@1.0",
+-        "android.hidl.base@1.0",
+-        "vendor.huawei.hardware.hwvibrator@1.0",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/hwvibrator/1.1/IHWVibrator.hal b/interfaces/huawei/hardware/hwvibrator/1.1/IHWVibrator.hal
+deleted file mode 100644
+index c6a99c1..0000000
+--- a/interfaces/huawei/hardware/hwvibrator/1.1/IHWVibrator.hal
++++ /dev/null
+@@ -1,18 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.hwvibrator@1.1;
+-
+-import android.hardware.vibrator@1.0::Status;
+-import @1.0::IHWVibrator;
+-
+-interface IHWVibrator extends @1.0::IHWVibrator {
+-  oneway setHwVibrator(string type);
+-
+-  oneway setParameter(string param);
+-
+-  getParameter(string param) generates (Status status, string param);
+-};
+diff --git a/interfaces/huawei/hardware/iawareperf/1.0/Android.bp b/interfaces/huawei/hardware/iawareperf/1.0/Android.bp
+deleted file mode 100644
+index 705e77e..0000000
+--- a/interfaces/huawei/hardware/iawareperf/1.0/Android.bp
++++ /dev/null
+@@ -1,14 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.iawareperf@1.0",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "IUniPerf.hal",
+-    ],
+-    interfaces: [
+-        "android.hidl.base@1.0",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/iawareperf/1.0/IUniPerf.hal b/interfaces/huawei/hardware/iawareperf/1.0/IUniPerf.hal
+deleted file mode 100644
+index 6c5b5e9..0000000
+--- a/interfaces/huawei/hardware/iawareperf/1.0/IUniPerf.hal
++++ /dev/null
+@@ -1,15 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.iawareperf@1.0;
+-
+-interface IUniPerf {
+-    oneway uniPerfEvent(int32_t cmdId, string pkgName, vec<int32_t> payload);
+-
+-    uniPerfGetConfig(vec<int32_t> tags) generates (int32_t ret, vec<int32_t> values);
+-
+-    oneway uniPerfSetConfig(int32_t clientId, vec<int32_t> tags, vec<int32_t> values);
+-};
+diff --git a/interfaces/huawei/hardware/iawareperfpolicy/1.0/Android.bp b/interfaces/huawei/hardware/iawareperfpolicy/1.0/Android.bp
+deleted file mode 100644
+index 5baf4e7..0000000
+--- a/interfaces/huawei/hardware/iawareperfpolicy/1.0/Android.bp
++++ /dev/null
+@@ -1,14 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.iawareperfpolicy@1.0",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "IPerfPolicy.hal",
+-    ],
+-    interfaces: [
+-        "android.hidl.base@1.0",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/iawareperfpolicy/1.0/IPerfPolicy.hal b/interfaces/huawei/hardware/iawareperfpolicy/1.0/IPerfPolicy.hal
+deleted file mode 100644
+index f87ff0e..0000000
+--- a/interfaces/huawei/hardware/iawareperfpolicy/1.0/IPerfPolicy.hal
++++ /dev/null
+@@ -1,13 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.iawareperfpolicy@1.0;
+-
+-interface IPerfPolicy {
+-    oneway setOnDemandBoostPolicy(string key, int32_t value);
+-
+-    updatePerfConfig(string str, int32_t len, int32_t status) generates(int32_t ret);
+-};
+diff --git a/interfaces/huawei/hardware/libteec/2.0/Android.bp b/interfaces/huawei/hardware/libteec/2.0/Android.bp
+deleted file mode 100644
+index 450adac..0000000
+--- a/interfaces/huawei/hardware/libteec/2.0/Android.bp
++++ /dev/null
+@@ -1,15 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.libteec@2.0",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "ILibteecGlobal.hal",
+-        "ILibteecGlobalNotify.hal",
+-    ],
+-    interfaces: [
+-        "android.hidl.base@1.0",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/libteec/2.0/ILibteecGlobal.hal b/interfaces/huawei/hardware/libteec/2.0/ILibteecGlobal.hal
+deleted file mode 100644
+index 70e5761..0000000
+--- a/interfaces/huawei/hardware/libteec/2.0/ILibteecGlobal.hal
++++ /dev/null
+@@ -1,42 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.libteec@2.0;
+-
+-import ILibteecGlobalNotify;
+-
+-interface ILibteecGlobal {
+-    initializeContext(string name, vec<uint8_t> ctx, ILibteecGlobalNotify cb)
+-            generates(uint32_t result);
+-
+-    oneway finalizeContext(vec<uint8_t> ctx);
+-
+-    openSession(vec<uint8_t> session, handle ctx, string name, vec<uint8_t> challenge,
+-                vec<uint8_t> response, uint32_t flags, vec<uint8_t> initVector, vec<uint8_t> salt,
+-                memory halOptPtr)
+-            generates(int32_t ret, vec<uint8_t> sessionData, vec<uint8_t> token,
+-                      vec<uint8_t> additionalInfo, int32_t status);
+-
+-    oneway closeSession(vec<uint8_t> session, vec<uint8_t> ctx);
+-
+-    invokeCommand(vec<uint8_t> session, vec<uint8_t> ctx, uint32_t flags, vec<uint8_t> commandData,
+-                  memory halOptPtr) generates(int32_t ret, vec<uint8_t> outputData,
+-                                              vec<uint8_t> outputBuffer, int32_t status);
+-
+-    registerSharedMemory(vec<uint8_t> session, vec<uint8_t> descriptor)
+-            generates(int32_t ret, vec<uint8_t> sharedMemoryHandle);
+-
+-    allocateSharedMemory(vec<uint8_t> session, vec<uint8_t> descriptor)
+-            generates(int32_t ret, vec<uint8_t> allocatedMemoryHandle, handle memoryHandle);
+-
+-    oneway releaseSharedMemory(vec<uint8_t> session, vec<uint8_t> descriptor, uint32_t flags);
+-
+-    ext_TuiSendEvent(vec<uint8_t> session) generates(uint32_t ret);
+-
+-    insert_AuthInfo(vec<uint8_t> session) generates(uint32_t ret);
+-
+-    handle_MultiUser_Msg(vec<uint8_t> session) generates(uint32_t ret);
+-};
+diff --git a/interfaces/huawei/hardware/libteec/2.0/ILibteecGlobalNotify.hal b/interfaces/huawei/hardware/libteec/2.0/ILibteecGlobalNotify.hal
+deleted file mode 100644
+index 7f30a55..0000000
+--- a/interfaces/huawei/hardware/libteec/2.0/ILibteecGlobalNotify.hal
++++ /dev/null
+@@ -1,11 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.libteec@2.0;
+-
+-interface ILibteecGlobalNotify {
+-    oneway serviceNotify(int32_t param);
+-};
+diff --git a/interfaces/huawei/hardware/perfgenius/2.0/Android.bp b/interfaces/huawei/hardware/perfgenius/2.0/Android.bp
+deleted file mode 100644
+index 2a6cac6..0000000
+--- a/interfaces/huawei/hardware/perfgenius/2.0/Android.bp
++++ /dev/null
+@@ -1,15 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.perfgenius@2.0",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "types.hal",
+-        "IPerfGenius.hal",
+-    ],
+-    interfaces: [
+-        "android.hidl.base@1.0",
+-    ],
+-    gen_java: true,
+-}
+diff --git a/interfaces/huawei/hardware/perfgenius/2.0/IPerfGenius.hal b/interfaces/huawei/hardware/perfgenius/2.0/IPerfGenius.hal
+deleted file mode 100644
+index fcbbead..0000000
+--- a/interfaces/huawei/hardware/perfgenius/2.0/IPerfGenius.hal
++++ /dev/null
+@@ -1,19 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.perfgenius@2.0;
+-
+-interface IPerfGenius {
+-    oneway perfEvent(uint32_t cmdId, string pkgName, vec<uint32_t> payload);
+-
+-    perfRelease(uint32_t perfHandle) generates (uint32_t ret);
+-
+-    perfRequest(uint32_t durationMs, vec<PerfRequestInfo> requests) generates(int16_t r1, uint32_t r2);
+-
+-    perfSetMode(uint32_t workModeId) generates (int16_t r1, uint32_t r2);
+-
+-    perfSetScenario(uint32_t scenarioId) generates (int16_t r1, uint32_t r2);
+-};
+diff --git a/interfaces/huawei/hardware/perfgenius/2.0/types.hal b/interfaces/huawei/hardware/perfgenius/2.0/types.hal
+deleted file mode 100644
+index 2325284..0000000
+--- a/interfaces/huawei/hardware/perfgenius/2.0/types.hal
++++ /dev/null
+@@ -1,17 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.perfgenius@2.0;
+-
+-struct OperationInfo {
+-    uint32_t operationId;
+-    vec<uint32_t> parameters;
+-};
+-
+-struct PerfRequestInfo {
+-    uint32_t id;
+-    vec<OperationInfo> operations;
+-};
+diff --git a/interfaces/huawei/hardware/sensors/1.0/Android.bp b/interfaces/huawei/hardware/sensors/1.0/Android.bp
+deleted file mode 100644
+index 40ef6ef..0000000
+--- a/interfaces/huawei/hardware/sensors/1.0/Android.bp
++++ /dev/null
+@@ -1,15 +0,0 @@
+-// This file is autogenerated by hidl-gen -Landroidbp.
+-
+-hidl_interface {
+-    name: "vendor.huawei.hardware.sensors@1.0",
+-    root: "vendor.huawei",
+-    system_ext_specific: true,
+-    srcs: [
+-        "ISensors.hal",
+-    ],
+-    interfaces: [
+-        "android.hardware.sensors@1.0",
+-        "android.hidl.base@1.0",
+-    ],
+-    gen_java: false,
+-}
+diff --git a/interfaces/huawei/hardware/sensors/1.0/ISensors.hal b/interfaces/huawei/hardware/sensors/1.0/ISensors.hal
+deleted file mode 100644
+index 976c1cc..0000000
+--- a/interfaces/huawei/hardware/sensors/1.0/ISensors.hal
++++ /dev/null
+@@ -1,47 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-package vendor.huawei.hardware.sensors@1.0;
+-
+-import android.hardware.sensors@1.0::ISensors;
+-
+-interface ISensors extends android.hardware.sensors@1.0::ISensors {
+-    oneway alsActivate(bool enable);
+-
+-    oneway setSelftest(int32_t testId, int32_t testCmd);
+-
+-    oneway setCalibrate(int32_t calibrateId, int32_t calibrateCmd);
+-
+-    oneway colorActivate(bool enable);
+-
+-    getSensorData(int32_t sensorId) generates (int32_t ret, vec<int32_t> sensorData);
+-
+-    oneway getAlsLuxValue();
+-
+-    oneway sensorActivate(int32_t sensorId, bool enable, int64_t flag);
+-
+-    getCalibrateType(int32_t calibrateId, int32_t calibrateBuf) generates (int32_t ret, string calibrateType);
+-
+-    oneway getSelftestResult(int32_t testId);
+-
+-    oneway getCalibrateResult(int32_t calibrateId);
+-
+-    oneway getSelftestTimeout(int32_t testId);
+-
+-    oneway setCalibrateExtern(int32_t sensorId, int32_t sensorCmd, vec<uint32_t> targetList);
+-
+-    oneway getCalibrateTimeout(int32_t calibrateId);
+-
+-    oneway getPsExternalIrMode();
+-
+-    oneway setPsExternalIrMode(int32_t psIrMode);
+-
+-    oneway SupportSensorFeature(int32_t sensorFeature);
+-
+-    getCalibrateResultExtern(int32_t sensorId) generates (int32_t ret, vec<uint32_t> paraX, vec<uint32_t> paraY, vec<uint32_t> paraZ, vec<uint32_t> paraIr);
+-
+-    oneway getAlsCalibrateThresholdFromMag();
+-};
+diff --git a/interfaces/updates-makefiles.sh b/interfaces/updates-makefiles.sh
+deleted file mode 100755
+index ae4050b..0000000
+--- a/interfaces/updates-makefiles.sh
++++ /dev/null
+@@ -1,6 +0,0 @@
+-#!/bin/bash
+-
+-source $ANDROID_BUILD_TOP/system/tools/hidl/update-makefiles-helper.sh
+-
+-do_makefiles_update \
+-  "vendor.huawei:hardware/huawei/interfaces/huawei"
+diff --git a/ir/Android.bp b/ir/Android.bp
+deleted file mode 100644
+index a0e82e6..0000000
+--- a/ir/Android.bp
++++ /dev/null
+@@ -1,36 +0,0 @@
+-//
+-// Copyright (C) 2021 The Android Open Source Project
+-//               2024 The LineageOS Project
+-//
+-// SPDX-License-Identifier: Apache-2.0
+-//
+-
+-package {
+-    default_applicable_licenses: ["Android-Apache-2.0"],
+-}
+-
+-cc_binary {
+-    name: "android.hardware.ir-service.huawei",
+-    relative_install_path: "hw",
+-    init_rc: ["android.hardware.ir-service.huawei.rc"],
+-    vendor: true,
+-    vintf_fragments: ["android.hardware.ir-service.huawei.xml"],
+-
+-    shared_libs: [
+-        "libbase",
+-        "libbinder_ndk",
+-        "libcutils",
+-        "libhardware",
+-        "libhidlbase",
+-        "liblog",
+-        "libutils",
+-        "android.hardware.audio@4.0",
+-        "android.hardware.audio@5.0",
+-        "android.hardware.ir-V1-ndk",
+-    ],
+-
+-    srcs: [
+-        "audio.cpp",
+-        "main.cpp",
+-    ],
+-}
+diff --git a/ir/android.hardware.ir-service.huawei.rc b/ir/android.hardware.ir-service.huawei.rc
+deleted file mode 100644
+index d767299..0000000
+--- a/ir/android.hardware.ir-service.huawei.rc
++++ /dev/null
+@@ -1,4 +0,0 @@
+-service vendor.ir-default /vendor/bin/hw/android.hardware.ir-service.huawei
+-    class hal
+-    user system
+-    group system media
+diff --git a/ir/android.hardware.ir-service.huawei.xml b/ir/android.hardware.ir-service.huawei.xml
+deleted file mode 100644
+index 1a63520..0000000
+--- a/ir/android.hardware.ir-service.huawei.xml
++++ /dev/null
+@@ -1,7 +0,0 @@
+-<manifest version="1.0" type="device">
+-    <hal format="aidl">
+-        <name>android.hardware.ir</name>
+-        <version>1</version>
+-        <fqname>IConsumerIr/default</fqname>
+-    </hal>
+-</manifest>
+diff --git a/ir/audio.cpp b/ir/audio.cpp
+deleted file mode 100644
+index 66e2df6..0000000
+--- a/ir/audio.cpp
++++ /dev/null
+@@ -1,122 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-#include "audio.h"
+-
+-#include <android-base/logging.h>
+-
+-#include <log/log.h>
+-
+-using ::android::sp;
+-using ::android::hardware::hidl_string;
+-using ::android::hardware::hidl_vec;
+-
+-namespace aidl::android::hardware::ir {
+-
+-AudioService::AudioService() {
+-    mAudioDevicesFactory_V5_0 = ::android::hardware::audio::V5_0::IDevicesFactory::getService();
+-    if (mAudioDevicesFactory_V5_0 == nullptr) {
+-        LOG(INFO) << "mAudioDevicesFactory_V5_0 null, trying V4_0";
+-        mAudioDevicesFactory_V4_0 = ::android::hardware::audio::V4_0::IDevicesFactory::getService();
+-
+-        if (mAudioDevicesFactory_V4_0 == nullptr) {
+-            LOG(INFO) << "mAudioDevicesFactory_V4_0 null, aborting";
+-            return;
+-        }
+-    }
+-}
+-
+-void AudioService::initializeAudioService() {
+-    if (mAudioDevicesFactory_V5_0 != nullptr) {
+-        auto openDevice_cb =
+-                std::function<void(::android::hardware::audio::V5_0::Result,
+-                                   const sp<::android::hardware::audio::V5_0::IDevice>&)>(
+-                        [this](::android::hardware::audio::V5_0::Result result,
+-                               const sp<::android::hardware::audio::V5_0::IDevice>& device) {
+-                            if (result == ::android::hardware::audio::V5_0::Result::OK) {
+-                                this->mAudioDevice_V5_0 = device;
+-                            } else {
+-                                LOG(INFO) << "Could not open primary audio device";
+-                            }
+-                        });
+-        mAudioDevicesFactory_V5_0->openDevice("primary", openDevice_cb);
+-
+-        if (mAudioDevice_V5_0 == nullptr) {
+-            LOG(INFO) << "mAudioDevice_V5_0 is null, aborting.";
+-            return;
+-        }
+-    } else if (mAudioDevicesFactory_V4_0 != nullptr) {
+-        auto openDevice_cb =
+-                std::function<void(::android::hardware::audio::V4_0::Result,
+-                                   const sp<::android::hardware::audio::V4_0::IDevice>&)>(
+-                        [this](::android::hardware::audio::V4_0::Result result,
+-                               const sp<::android::hardware::audio::V4_0::IDevice>& device) {
+-                            if (result == ::android::hardware::audio::V4_0::Result::OK) {
+-                                this->mAudioDevice_V4_0 = device;
+-                            } else {
+-                                LOG(INFO) << "Could not open primary audio device";
+-                            }
+-                        });
+-        mAudioDevicesFactory_V4_0->openDevice("primary", openDevice_cb);
+-
+-        if (mAudioDevice_V4_0 == nullptr) {
+-            LOG(INFO) << "mAudioDevice_V4_0 is null, aborting.";
+-            return;
+-        }
+-    }
+-}
+-
+-void AudioService::getIrdaSupportParameter() {
+-    hidl_vec<hidl_string> keys = {"audio_capability#irda_support"};
+-
+-    if (mAudioDevice_V5_0 != nullptr) {
+-        mAudioDevice_V5_0
+-                ->getParameters(
+-                        {}, keys,
+-                        [this](::android::hardware::audio::V5_0::Result retval,
+-                               const hidl_vec<::android::hardware::audio::V5_0::ParameterValue>&
+-                                       parameters) {
+-                            if (retval == ::android::hardware::audio::V5_0::Result::OK &&
+-                                parameters.size() > 0) {
+-                                this->mParameter = parameters[0].key;
+-                            } else {
+-                                this->mParameter.clear();
+-                            }
+-                        })
+-                .isOk();
+-    } else if (mAudioDevice_V4_0 != nullptr) {
+-        mAudioDevice_V4_0
+-                ->getParameters(
+-                        {}, keys,
+-                        [this](::android::hardware::audio::V4_0::Result retval,
+-                               const hidl_vec<::android::hardware::audio::V4_0::ParameterValue>&
+-                                       parameters) {
+-                            if (retval == ::android::hardware::audio::V4_0::Result::OK &&
+-                                parameters.size() > 0) {
+-                                this->mParameter = parameters[0].key;
+-                            } else {
+-                                this->mParameter.clear();
+-                            }
+-                        })
+-                .isOk();
+-    }
+-}
+-
+-void AudioService::setTransmitParameter(bool start) {
+-    if (!mParameter.empty() && mParameter.find("true") != std::string::npos) {
+-        if (mAudioDevice_V5_0 != nullptr) {
+-            hidl_vec<::android::hardware::audio::V5_0::ParameterValue> parameters = {
+-                    {"ir_trans", start ? "on" : "off"}};
+-            mAudioDevice_V5_0->setParameters({}, parameters);
+-        } else if (mAudioDevice_V4_0 != nullptr) {
+-            hidl_vec<::android::hardware::audio::V4_0::ParameterValue> parameters = {
+-                    {"ir_trans", start ? "on" : "off"}};
+-            mAudioDevice_V4_0->setParameters({}, parameters);
+-        }
+-    }
+-}
+-
+-}  // namespace aidl::android::hardware::ir
+diff --git a/ir/audio.h b/ir/audio.h
+deleted file mode 100644
+index 25b3e26..0000000
+--- a/ir/audio.h
++++ /dev/null
+@@ -1,34 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-#pragma once
+-
+-#include <android/hardware/audio/5.0/IDevice.h>
+-#include <android/hardware/audio/5.0/IDevicesFactory.h>
+-#include <android/hardware/audio/4.0/IDevice.h>
+-#include <android/hardware/audio/4.0/IDevicesFactory.h>
+-
+-using ::android::sp;
+-
+-namespace aidl::android::hardware::ir {
+-
+-class AudioService {
+-  public:
+-    AudioService();
+-    void initializeAudioService();
+-    void getIrdaSupportParameter();
+-    void setTransmitParameter(bool start);
+-
+-  private:
+-    sp<::android::hardware::audio::V5_0::IDevice> mAudioDevice_V5_0;
+-    sp<::android::hardware::audio::V5_0::IDevicesFactory> mAudioDevicesFactory_V5_0;
+-    sp<::android::hardware::audio::V4_0::IDevice> mAudioDevice_V4_0;
+-    sp<::android::hardware::audio::V4_0::IDevicesFactory> mAudioDevicesFactory_V4_0;
+-
+-    std::string mParameter;
+-};
+-
+-}  // namespace aidl::android::hardware::ir
+diff --git a/ir/main.cpp b/ir/main.cpp
+deleted file mode 100644
+index e898e14..0000000
+--- a/ir/main.cpp
++++ /dev/null
+@@ -1,107 +0,0 @@
+-/*
+- * Copyright (C) 2021 The Android Open Source Project
+- *               2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-#include "audio.h"
+-
+-#include <aidl/android/hardware/ir/BnConsumerIr.h>
+-#include <aidl/android/hardware/ir/ConsumerIrFreqRange.h>
+-#include <android-base/logging.h>
+-#include <android/binder_interface_utils.h>
+-#include <android/binder_manager.h>
+-#include <android/binder_process.h>
+-#include <hardware/consumerir.h>
+-#include <numeric>
+-
+-#include <log/log.h>
+-
+-using ::aidl::android::hardware::ir::ConsumerIrFreqRange;
+-
+-namespace aidl::android::hardware::ir {
+-
+-class ConsumerIr : public BnConsumerIr {
+-  public:
+-    ConsumerIr();
+-  private:
+-    ::ndk::ScopedAStatus getCarrierFreqs(std::vector<ConsumerIrFreqRange>* _aidl_return) override;
+-    ::ndk::ScopedAStatus transmit(int32_t in_carrierFreqHz,
+-                                  const std::vector<int32_t>& in_pattern) override;
+-    consumerir_device_t *mDevice = nullptr;
+-    AudioService mAudioService;
+-};
+-
+-ConsumerIr::ConsumerIr() {
+-    const hw_module_t *hw_module = NULL;
+-
+-    int ret = hw_get_module(CONSUMERIR_HARDWARE_MODULE_ID, &hw_module);
+-    if (ret != 0) {
+-        ALOGE("hw_get_module %s failed: %d", CONSUMERIR_HARDWARE_MODULE_ID, ret);
+-        return;
+-    }
+-    ret = hw_module->methods->open(hw_module, CONSUMERIR_TRANSMITTER, (hw_device_t **) &mDevice);
+-    if (ret < 0) {
+-        // note - may want to make this a fatal error - otherwise the service will crash when it's used
+-        ALOGE("Can't open consumer IR transmitter, error: %d", ret);
+-        // in case it's modified
+-        mDevice = nullptr;
+-    }
+-
+-    // Initialize the audio service
+-    mAudioService.initializeAudioService();
+-
+-    // Initialize mParameter
+-    mAudioService.getIrdaSupportParameter();
+-}
+-
+-::ndk::ScopedAStatus ConsumerIr::getCarrierFreqs(std::vector<ConsumerIrFreqRange>* _aidl_return) {
+-    int32_t len = mDevice->get_num_carrier_freqs(mDevice);
+-    if (len < 0) {
+-        (*_aidl_return).clear();
+-        return ::ndk::ScopedAStatus::ok();
+-    }
+-
+-    consumerir_freq_range_t *rangeAr = new consumerir_freq_range_t[len];
+-    bool success = (mDevice->get_carrier_freqs(mDevice, len, rangeAr) >= 0);
+-    if (!success) {
+-        (*_aidl_return).clear();
+-        return ::ndk::ScopedAStatus::ok();
+-    }
+-
+-    (*_aidl_return).resize(len);
+-    for (int32_t i = 0; i < len; i++) {
+-        (*_aidl_return)[i].minHz = static_cast<uint32_t>(rangeAr[i].min);
+-        (*_aidl_return)[i].maxHz = static_cast<uint32_t>(rangeAr[i].max);
+-    }
+-    return ::ndk::ScopedAStatus::ok();
+-}
+-
+-::ndk::ScopedAStatus ConsumerIr::transmit(int32_t in_carrierFreqHz,
+-                                          const std::vector<int32_t>& in_pattern) {
+-    if (in_carrierFreqHz > 0) {
+-        mAudioService.setTransmitParameter(true);
+-        mDevice->transmit(mDevice, in_carrierFreqHz, in_pattern.data(), in_pattern.size());
+-        mAudioService.setTransmitParameter(false);
+-        return ::ndk::ScopedAStatus::ok();
+-    } else {
+-        return ::ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
+-    }
+-}
+-
+-}  // namespace aidl::android::hardware::ir
+-
+-using aidl::android::hardware::ir::ConsumerIr;
+-
+-int main() {
+-    auto binder = ::ndk::SharedRefBase::make<ConsumerIr>();
+-    const std::string name = std::string() + ConsumerIr::descriptor + "/default";
+-    CHECK_EQ(STATUS_OK, AServiceManager_addService(binder->asBinder().get(), name.c_str()))
+-            << "Failed to register " << name;
+-
+-    ABinderProcess_setThreadPoolMaxThreadCount(0);
+-    ABinderProcess_joinThreadPool();
+-
+-    return EXIT_FAILURE;  // should not reached
+-}
+diff --git a/perf/libiawareperf_client/Android.bp b/perf/libiawareperf_client/Android.bp
+deleted file mode 100644
+index 177543c..0000000
+--- a/perf/libiawareperf_client/Android.bp
++++ /dev/null
+@@ -1,20 +0,0 @@
+-//
+-// Copyright (C) 2024 The LineageOS Project
+-//
+-// SPDX-License-Identifier: Apache-2.0
+-//
+-
+-cc_library_shared {
+-    name: "libiawareperf_client",
+-    proprietary: true,
+-    defaults: ["hidl_defaults"],
+-    srcs: [
+-        "IAwarePerfClient.cpp",
+-    ],
+-    shared_libs: [
+-        "libbase",
+-        "liblog",
+-        "libbinder_ndk",
+-        "android.hardware.power-V2-ndk",
+-    ],
+-}
+diff --git a/perf/libiawareperf_client/IAwarePerfClient.cpp b/perf/libiawareperf_client/IAwarePerfClient.cpp
+deleted file mode 100644
+index e3c08dd..0000000
+--- a/perf/libiawareperf_client/IAwarePerfClient.cpp
++++ /dev/null
+@@ -1,49 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-#define LOG_TAG "libiawareperf_client.stub"
+-
+-#include <aidl/android/hardware/power/Boost.h>
+-#include <aidl/android/hardware/power/IPower.h>
+-#include <android-base/logging.h>
+-#include <android/binder_manager.h>
+-
+-#include "IAwarePerfClient.h"
+-
+-using ::aidl::android::hardware::power::Boost;
+-
+-static constexpr int kDefaultBoostDurationMs = 1000;
+-
+-static std::shared_ptr<aidl::android::hardware::power::IPower> gAidlPowerHal;
+-static const std::string kInstance =
+-        std::string(aidl::android::hardware::power::IPower::descriptor) + "/default";
+-
+-bool getAidlPowerHal(void) {
+-    if (!gAidlPowerHal) {
+-        ndk::SpAIBinder pwBinder = ndk::SpAIBinder(AServiceManager_getService(kInstance.c_str()));
+-        gAidlPowerHal = aidl::android::hardware::power::IPower::fromBinder(pwBinder);
+-    }
+-
+-    return !!gAidlPowerHal;
+-}
+-
+-extern "C" void uniPerfEvent(int eventId, char* pkgName, int payloadNum,
+-                             [[maybe_unused]] int* payload) {
+-    if (!getAidlPowerHal()) {
+-        LOG(ERROR) << "Can't get AIDL Power HAL!";
+-    } else {
+-        LOG(VERBOSE) << "Connected to power AIDL HAL";
+-    }
+-
+-    LOG(DEBUG) << "eventId: " << eventId << ", pkgName: " << pkgName
+-               << ", payloadNum: " << payloadNum;
+-
+-    switch (eventId) {
+-        case UNIPERF_EVENT_FINGERPRINT:
+-            gAidlPowerHal->setBoost(Boost::INTERACTION, kDefaultBoostDurationMs);
+-            break;
+-    }
+-}
+diff --git a/perf/libiawareperf_client/IAwarePerfClient.h b/perf/libiawareperf_client/IAwarePerfClient.h
+deleted file mode 100644
+index 9186545..0000000
+--- a/perf/libiawareperf_client/IAwarePerfClient.h
++++ /dev/null
+@@ -1,37 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-#pragma once
+-
+-#define UNIPERF_EVENT_TOUCH_MOVE 4096
+-#define UNIPERF_EVENT_SCROLLER 4097
+-#define UNIPERF_EVENT_WINDOW_SWITCH 4098
+-#define UNIPERF_EVENT_APP_START 4099
+-#define UNIPERF_EVENT_SET_BOOST_EAS 4100
+-#define UNIPERF_EVENT_RESET_BOOST_EAS 4101
+-#define UNIPERF_EVENT_SCREEN_ON 4102
+-#define UNIPERF_EVENT_FINGERPRINT 4103
+-#define UNIPERF_EVENT_STATUS_BAR 4104
+-#define UNIPERF_EVENT_ROTATION 4105
+-#define UNIPERF_EVENT_LUCKYMONEY 4106
+-#define UNIPERF_EVENT_VIP_LEVEL_0 4107
+-#define UNIPERF_EVENT_VIP_LEVEL_1 4108
+-#define UNIPERF_EVENT_VIP_LEVEL_2 4109
+-#define UNIPERF_EVENT_VIP_LEVEL_3 4110
+-#define UNIPERF_EVENT_VIP_LEVEL_4 4111
+-#define UNIPERF_EVENT_LISTFLING 4112
+-#define UNIPERF_EVENT_IAWARE_EAS_DEFAULT 4113
+-#define UNIPERF_EVENT_IAWARE_EAS_SCREENOFF 4114
+-#define UNIPERF_EVENT_PROBE 4116
+-#define UNIPERF_EVENT_BENCHMARK 4118
+-#define UNIPERF_EVENT_SPECIAL_GAME_SCENE 4119
+-#define UNIPERF_EVENT_GAME_SCENE 4120
+-#define UNIPERF_EVENT_ON_FIRE 4121
+-#define UNIPERF_EVENT_DEFAULT 4225
+-#define UNIPERF_EVENT_PERF_GAME_SCENE 4226
+-#define UNIPERF_EVENT_DEFAULT_GAME_SCENE 4227
+-#define UNIPERF_EVENT_INTERACTIVE_BEGIN 4224
+-#define UNIPERF_EVENT_INTERACTIVE_END 4352
+diff --git a/perf/libperfgenius_client/Android.bp b/perf/libperfgenius_client/Android.bp
+deleted file mode 100644
+index 9146959..0000000
+--- a/perf/libperfgenius_client/Android.bp
++++ /dev/null
+@@ -1,18 +0,0 @@
+-//
+-// Copyright (C) 2024 The LineageOS Project
+-//
+-// SPDX-License-Identifier: Apache-2.0
+-//
+-
+-cc_library_shared {
+-    name: "libperfgenius_vendor_client",
+-    proprietary: true,
+-    defaults: ["hidl_defaults"],
+-    srcs: [
+-        "PerfGenius.cpp",
+-    ],
+-    shared_libs: [
+-        "libbase",
+-        "liblog",
+-    ],
+-}
+diff --git a/perf/libperfgenius_client/PerfGenius.cpp b/perf/libperfgenius_client/PerfGenius.cpp
+deleted file mode 100644
+index 07135a1..0000000
+--- a/perf/libperfgenius_client/PerfGenius.cpp
++++ /dev/null
+@@ -1,23 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-#define LOG_TAG "libperfgenius_client"
+-
+-#include <android-base/logging.h>
+-#include <vector>
+-
+-#include "PerfGenius.h"
+-
+-int perfRequest(uint32_t dur, [[maybe_unused]] const std::vector<ClientPerfRequestInfo>& requests,
+-                [[maybe_unused]] unsigned long& outParam) {
+-    LOG(INFO) << __func__ << ": dur: " << dur;
+-    return 0;
+-}
+-
+-int perfRelease(unsigned long hdl) {
+-    LOG(INFO) << __func__ << ": hdl: " << hdl;
+-    return 0;
+-}
+diff --git a/perf/libperfgenius_client/PerfGenius.h b/perf/libperfgenius_client/PerfGenius.h
+deleted file mode 100644
+index b0b58c7..0000000
+--- a/perf/libperfgenius_client/PerfGenius.h
++++ /dev/null
+@@ -1,13 +0,0 @@
+-/*
+- * Copyright (C) 2024 The LineageOS Project
+- *
+- * SPDX-License-Identifier: Apache-2.0
+- */
+-
+-#pragma once
+-
+-/*
+- * TODO: Stop using forward declaration and figure
+- * out the actual structure of ClientPerfRequestInfo.
+- */
+-struct ClientPerfRequestInfo;
+-- 
+2.53.0
+

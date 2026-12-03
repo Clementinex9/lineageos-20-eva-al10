@@ -1,0 +1,8 @@
+# Large binary artifacts & Release bundles (distributed via GitHub Releases)
+*.zip
+*.img
+*.tar.gz
+*.apk
+*.so
+images/
+release-staging/

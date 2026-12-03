@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  华为 P9 (eva / Kirin 955 / hi3650) — LineageOS 20 (Android 13)
+  remote github 复用主 manifest 里已有的定义
+-->
+<manifest>
+  <remote name="gitlab" fetch="https://gitlab.com/" />
+
+  <project path="device/huawei/eva"
+           name="SekaiMoeArchive/android_device_huawei_eva"
+           revision="lineage-20" remote="github" />
+
+  <project path="device/huawei/hi3650-8-common"
+           name="SekaiMoeArchive/android_device_huawei_hi3650-8-common"
+           revision="lineage-20" remote="github" />
+
+  <project path="kernel/huawei/hi3650-8"
+           name="hisi-oss/android_kernel_huawei_hi3650-8"
+           revision="lineage-20" remote="github" />
+
+  <project path="hardware/hisi"
+           name="SekaiMoeArchive/android_hardware_hisi"
+           revision="lineage-20" remote="github" />
+
+  <project path="hardware/huawei"
+           name="hisi-oss/android_hardware_huawei"
+           revision="lineage-20" remote="github" />
+
+  <project path="device/hisi/sepolicy"
+           name="SekaiMoeArchive/android_device_hisi_sepolicy"
+           revision="lineage-20" remote="github" />
+
+  <project path="vendor/gapps"
+           name="MindTheGapps/vendor_gapps"
+           revision="tau" remote="gitlab" />
+</manifest>

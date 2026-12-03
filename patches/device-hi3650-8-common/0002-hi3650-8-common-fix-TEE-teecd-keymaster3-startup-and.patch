@@ -1,0 +1,93 @@
+From f606a46f29ebe4f6c06ab5a2af8ff79a3bb23153 Mon Sep 17 00:00:00 2001
+From: patrick <patrick@local>
+Date: Wed, 2 Dec 2026 09:05:12 -0500
+Subject: [PATCH 2/4] hi3650-8-common: fix TEE/teecd/keymaster3 startup and
+ 32-bit keystore shim
+
+Change-Id: Ied94851a65de2dc515d98f5e37fad4ea2318567b
+---
+ extract-files.sh              | 3 +++
+ rootdir/etc/init.hi3650.rc    | 4 ++++
+ rootdir/etc/init.override.rc  | 7 +++++++
+ rootdir/etc/init.tee.rc       | 3 ++-
+ rootdir/etc/ueventd.hi3650.rc | 3 +++
+ 5 files changed, 19 insertions(+), 1 deletion(-)
+
+diff --git a/extract-files.sh b/extract-files.sh
+index 55edad9..bc3a309 100755
+--- a/extract-files.sh
++++ b/extract-files.sh
+@@ -96,6 +96,9 @@ function blob_fixup() {
+         vendor/lib64/hw/keystore.hi3650.so)
+             sed -i 's|/system/lib64/libcrypto.so|libcrypto.so\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00|g' "${2}"
+             ;;
++        vendor/lib/hw/keystore.hi3650.so)
++            sed -i 's|/system/lib/libcrypto.so|libcrypto.so\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00|g' "${2}"
++            ;;
+         vendor/lib*/hw/vendor.huawei.hardware.hisupl@1.0-impl.so)
+             # Respect the HMI's ID, which is hisupl
+             sed -i 's|hisupl.hi1102|hisupl\x00\x00\x00\x00\x00\x00\x00|g' "${2}"
+diff --git a/rootdir/etc/init.hi3650.rc b/rootdir/etc/init.hi3650.rc
+index e440e4e..6348969 100644
+--- a/rootdir/etc/init.hi3650.rc
++++ b/rootdir/etc/init.hi3650.rc
+@@ -323,6 +323,10 @@ on fs
+     # Mount everything
+     mount_all /vendor/etc/fstab.${ro.hardware} --early
+ 
++    chown root root /sec_storage
++    chmod 600 /sec_storage
++    start teecd
++
+     # Splash2
+     mkdir /splash2/log 0775 system log
+     symlink /splash2/fac_log /data/log/fac_log
+diff --git a/rootdir/etc/init.override.rc b/rootdir/etc/init.override.rc
+index 35d0efa..57e3507 100644
+--- a/rootdir/etc/init.override.rc
++++ b/rootdir/etc/init.override.rc
+@@ -10,3 +10,10 @@ service hwfactoryinterface-hal-1-1 /vendor/bin/hw/vendor.huawei.hardware.hwfacto
+     user system
+     group system wifi dhcp inet net_raw net_admin media_rw
+     seclabel u:r:vendor_hal_hisi_hwfactoryinterface_default:s0
++
++service vendor.keymaster-3-0 /vendor/bin/hw/android.hardware.keymaster@3.0-service
++    override
++    interface android.hardware.keymaster@3.0::IKeymasterDevice default
++    class early_hal
++    user system
++    group system drmrpc log
+diff --git a/rootdir/etc/init.tee.rc b/rootdir/etc/init.tee.rc
+index ce49008..aa0a1f9 100644
+--- a/rootdir/etc/init.tee.rc
++++ b/rootdir/etc/init.tee.rc
+@@ -1,5 +1,6 @@
+ on init
+     chmod 0400 /dev/hisi_teelog
++    chmod 0666 /dev/tc_ns_client
+ 
+ on post-fs-data
+     mkdir /data/sec_storage_data 0700 system system
+@@ -14,7 +15,7 @@ service teecd /vendor/bin/teecd
+     class core
+     user root
+     group root readproc
+-    disabled
++    seclabel u:r:tee:s0
+ 
+ service system_teecd /vendor/bin/system_teecd
+     socket tui_daemon stream 660 root system
+diff --git a/rootdir/etc/ueventd.hi3650.rc b/rootdir/etc/ueventd.hi3650.rc
+index 2a995b4..18f4f31 100644
+--- a/rootdir/etc/ueventd.hi3650.rc
++++ b/rootdir/etc/ueventd.hi3650.rc
+@@ -95,3 +95,6 @@
+ 
+ # NFC
+ /dev/pn544                 0660    nfc nfc
++
++# TEE
++/dev/tc_ns_client          0666    root root
+-- 
+2.53.0
+

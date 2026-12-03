@@ -1,0 +1,42 @@
+From 26455c08634716ca258fafde3739e6eb70b9c8c6 Mon Sep 17 00:00:00 2001
+From: patrick <patrick@localhost>
+Date: Wed, 2 Dec 2026 09:05:15 -0500
+Subject: [PATCH] p/android-4.4: match kernel 4.4.23 VINTF requirements for
+ hi3650
+
+Change-Id: Ia3b9122792d9992d88e583fab6caf032eb864d3f
+---
+ p/android-4.4/android-base-conditional.xml | 2 +-
+ p/android-4.4/android-base.config          | 2 --
+ 2 files changed, 1 insertion(+), 3 deletions(-)
+
+diff --git a/p/android-4.4/android-base-conditional.xml b/p/android-4.4/android-base-conditional.xml
+index 6d4a555..d12a538 100644
+--- a/p/android-4.4/android-base-conditional.xml
++++ b/p/android-4.4/android-base-conditional.xml
+@@ -1 +1 @@
+-<kernel minlts="4.4.302" />
++<kernel minlts="4.4.23" />
+diff --git a/p/android-4.4/android-base.config b/p/android-4.4/android-base.config
+index 25dd174..3f43e41 100644
+--- a/p/android-4.4/android-base.config
++++ b/p/android-4.4/android-base.config
+@@ -2,7 +2,6 @@
+ # CONFIG_DEVKMEM is not set
+ # CONFIG_DEVMEM is not set
+ # CONFIG_FHANDLE is not set
+-# CONFIG_INET_LRO is not set
+ # CONFIG_NETFILTER_XT_MATCH_QTAGUID is not set
+ # CONFIG_NFSD is not set
+ # CONFIG_NFS_FS is not set
+@@ -34,7 +33,6 @@ CONFIG_CRYPTO_SHA1=y
+ CONFIG_CRYPTO_SHA256=y
+ CONFIG_CRYPTO_SHA512=y
+ CONFIG_DEFAULT_SECURITY_SELINUX=y
+-CONFIG_EMBEDDED=y
+ CONFIG_EPOLL=y
+ CONFIG_EVENTFD=y
+ CONFIG_FUTEX=y
+-- 
+2.53.0
+

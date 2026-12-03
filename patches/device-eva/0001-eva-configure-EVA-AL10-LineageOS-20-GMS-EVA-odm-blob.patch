@@ -1,0 +1,321 @@
+From 9540b9fdba38c564d7ce35eff819d5f8b2a0c35b Mon Sep 17 00:00:00 2001
+From: patrick <patrick@local>
+Date: Wed, 2 Dec 2026 07:28:18 -0500
+Subject: [PATCH 1/3] eva: configure EVA-AL10 LineageOS 20 + GMS + EVA odm
+ blobs
+
+Change-Id: I27ba999131c383c347e3c4d857371ef364c301c6
+---
+ lineage_eva.mk        |  10 +-
+ proprietary-files.txt | 230 ++++++++++++++++++++++++++++++++++++++----
+ 2 files changed, 219 insertions(+), 21 deletions(-)
+
+diff --git a/lineage_eva.mk b/lineage_eva.mk
+index 83b4d57..069b3b3 100644
+--- a/lineage_eva.mk
++++ b/lineage_eva.mk
+@@ -14,10 +14,18 @@ $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+ # Inherit from eva device
+ $(call inherit-product, device/huawei/eva/device.mk)
+ 
++# Inherit MindTheGapps
++$(call inherit-product, vendor/gapps/arm64/arm64-vendor.mk)
++
+ PRODUCT_DEVICE := eva
+ PRODUCT_NAME := lineage_eva
+ PRODUCT_BRAND := Huawei
+-PRODUCT_MODEL := EVA-DL00
++PRODUCT_MODEL := EVA-AL10
+ PRODUCT_MANUFACTURER := huawei
+ 
+ PRODUCT_GMS_CLIENTID_BASE := android-huawei
++
++BUILD_FINGERPRINT := HUAWEI/EVA-AL10/HWEVA:8.0.0/HUAWEIEVA-AL10/550C00:user/release-keys
++
++PRODUCT_BUILD_PROP_OVERRIDES += \
++    PRIVATE_BUILD_DESC="EVA-AL10-user 8.0.0 HUAWEIEVA-AL10 550(C00) release-keys"
+diff --git a/proprietary-files.txt b/proprietary-files.txt
+index 8d4d5fd..e845e52 100644
+--- a/proprietary-files.txt
++++ b/proprietary-files.txt
+@@ -3,8 +3,6 @@
+ # Audio configs
+ odm/etc/audio/HiVoice/HiVoice_EVA_normal.xml
+ odm/etc/audio/algorithm/algorithm_EVA_normal.xml
+-odm/etc/audio/algorithm/algorithm_EVA_normal.xml
+-odm/etc/audio/dts/dts_EVA_normal.xml
+ odm/etc/audio/dts/dts_EVA_normal.xml
+ odm/etc/audio/hi6402/mixer_paths_EVA.xml
+ odm/etc/audio/hi6402/mixer_volumes_EVA_ce.xml
+@@ -14,27 +12,13 @@ odm/etc/audio/hi6402/mixer_volumes_EVA_normal.xml
+ odm/etc/audio/hi6402/mixer_volumes_EVA_telecomiot.xml
+ odm/etc/audio/hi6402/mixer_volumes_EVA_unicomiot.xml
+ odm/etc/audio/hi6402/pop_seq_EVA.xml
+-odm/etc/audio/hi6403/mixer_paths_EVA.xml
+-odm/etc/audio/hi6403/mixer_paths_EVA.xml
+-odm/etc/audio/hi6403/mixer_volumes_EVA_normal.xml
+-odm/etc/audio/hi6403/mixer_volumes_EVA_normal.xml
+-odm/etc/audio/hi6403/pop_seq_EVA.xml
+-odm/etc/audio/hi6403/pop_seq_EVA.xml
+ odm/etc/audio/maxim/maxim_EVA_normal.xml
+-odm/etc/audio/maxim/maxim_EVA_normal.xml
+-odm/etc/audio/mbdrc/mbdrc_EVA_normal.xml
+ odm/etc/audio/mbdrc/mbdrc_EVA_normal.xml
+ odm/etc/audio/modem/modem_EVA_cmcciot.xml
+ odm/etc/audio/modem/modem_EVA_gcf.xml
+ odm/etc/audio/modem/modem_EVA_normal.xml
+ odm/etc/audio/modem/modem_EVA_telecomiot.xml
+ odm/etc/audio/modem/modem_EVA_unicomiot.xml
+-odm/etc/audio/modem/modem_EVA_cmcciot.xml
+-odm/etc/audio/modem/modem_EVA_gcf.xml
+-odm/etc/audio/modem/modem_EVA_normal.xml
+-odm/etc/audio/modem/modem_EVA_telecomiot.xml
+-odm/etc/audio/modem/modem_EVA_unicomiot.xml
+-odm/etc/audio/sws/sws_EVA_normal.xml
+ odm/etc/audio/sws/sws_EVA_normal.xml
+ 
+ # Camera configs
+@@ -50,7 +34,6 @@ odm/etc/camera/configeffect/digitalzoom/imx286dual/sharpen.xml
+ odm/etc/camera/configeffect/digitalzoom/imx286dual/sharpen_aux.xml
+ odm/etc/camera/configeffect/digitalzoom/imx286dual/yuvnf.xml
+ odm/etc/camera/configeffect/digitalzoom/imx286dual/yuvnf_aux.xml
+-odm/etc/camera/configeffect/digitalzoom/device.config
+ odm/etc/camera/configeffect/multidenoise/device.config
+ odm/etc/camera/configeffect/multidenoise/imx179_front/rawnf.xml
+ odm/etc/camera/configeffect/multidenoise/imx179_front/sharpen.xml
+@@ -114,10 +97,8 @@ odm/etc/camera/hwldc/imx179_front_liteon/hwldc_config.xml
+ odm/etc/camera/hwldc/imx179_front_sunny/hwldc_config.xml
+ odm/etc/camera/hwldc/device.config
+ odm/etc/camera/hwscope/device.config
+-odm/etc/camera/hwscope/imx286dual
+ odm/etc/camera/hwscope/imx286dual/hwsz.xml
+ odm/etc/camera/hwscope/imx286dual/kernel
+-odm/etc/camera/hwscope/device.config
+ odm/etc/camera/ispenhnc/ispenhncalgoconfig.xml
+ odm/etc/camera/mmi7cm/eva_imx286dual/mmi7cmConfig.xml
+ odm/etc/camera/mmi7cm/device.config
+@@ -147,7 +128,7 @@ odm/etc/camera/tornado/device.config
+ odm/etc/camera/videostabilization/config.xml
+ odm/etc/camera/ippalgoconfig.xml
+ odm/etc/camera/mempoolcfg.xml
+-odm/etc/camera/pdafvalidation.xml
++odm/etc/camera/dcvalidation.xml
+ odm/etc/camera/ppconfig.xml
+ vendor/etc/camera/bshutter/default/algo.xml
+ vendor/etc/camera/bshutter/default/info.xml
+@@ -254,3 +235,212 @@ odm/etc/firmware/ts/EVA_191600_AFT_param.csv
+ odm/etc/firmware/ts/eva_synaptics_EVA_11080_jdi.img
+ odm/etc/firmware/ts/eva_synaptics_EVA_18100_lg.img
+ odm/etc/firmware/ts/eva_synaptics_S3320B_jdi.img
++
++# Camera (ODM libs)
++odm/lib/libLaserFOVCali.so
++odm/lib/libarcsoft_beautyshot.so
++odm/lib/libcamera_omron.so
++odm/lib/libdcamera_capture.so
++odm/lib/libdcamera_effect.so
++odm/lib/libdcamera_visual_effect.so
++odm/lib/libdhdr_acore.so
++odm/lib/libdualCamera_calibration.so
++odm/lib/libfcamera_visual_effect.so
++odm/lib/libmmi_depth.so
++odm/lib/libmrc_cg_beauty.so
++odm/lib/libmrc_cg_colorfusion.so
++odm/lib/libmrc_cg_nie.so
++odm/lib64/libLaserFOVCali.so
++odm/lib64/libLaserSelfCali.so
++odm/lib64/libarcsoft_beautyshot.so
++odm/lib64/libcamera_omron.so
++odm/lib64/libcolorfusion_acore.so
++odm/lib64/libdcamera_capture.so
++odm/lib64/libdcamera_video_bokeh.so
++odm/lib64/libdcamera_visual_effect.so
++odm/lib64/libdhdr_acore.so
++odm/lib64/libdualCamera_calibration.so
++odm/lib64/libfcamera_visual_effect.so
++odm/lib64/libmmi_depth.so
++odm/lib64/libmrc_cg_beauty.so
++odm/lib64/libmrc_cg_colorfusion.so
++odm/lib64/libmrc_cg_nie.so
++
++# Carrier Configs (EVA)
++odm/hw_odm/EVA-L09/ncfg/2dspvdf/nz/COMMON.bin:odm/etc/EVA-L09/ncfg/2dspvdf/nz/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/AIRTEL_IN.ato:odm/etc/EVA-L09/ncfg/AIRTEL_IN.ato
++odm/hw_odm/EVA-L09/ncfg/COMMON.bin:odm/etc/EVA-L09/ncfg/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/CONFIG.bin:odm/etc/EVA-L09/ncfg/CONFIG.bin
++odm/hw_odm/EVA-L09/ncfg/IDEA_IN.ato:odm/etc/EVA-L09/ncfg/IDEA_IN.ato
++odm/hw_odm/EVA-L09/ncfg/RIL_IN.ato:odm/etc/EVA-L09/ncfg/RIL_IN.ato
++odm/hw_odm/EVA-L09/ncfg/TEST.ato:odm/etc/EVA-L09/ncfg/TEST.ato
++odm/hw_odm/EVA-L09/ncfg/TEST_BJ.ato:odm/etc/EVA-L09/ncfg/TEST_BJ.ato
++odm/hw_odm/EVA-L09/ncfg/TEST_SH.ato:odm/etc/EVA-L09/ncfg/TEST_SH.ato
++odm/hw_odm/EVA-L09/ncfg/TEST_WH.ato:odm/etc/EVA-L09/ncfg/TEST_WH.ato
++odm/hw_odm/EVA-L09/ncfg/TEST_XA.ato:odm/etc/EVA-L09/ncfg/TEST_XA.ato
++odm/hw_odm/EVA-L09/ncfg/VDF_IN.ato:odm/etc/EVA-L09/ncfg/VDF_IN.ato
++odm/hw_odm/EVA-L09/ncfg/altice/all/COMMON.bin:odm/etc/EVA-L09/ncfg/altice/all/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/altice/pt/COMMON.bin:odm/etc/EVA-L09/ncfg/altice/pt/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/bytel/fr/COMMON.bin:odm/etc/EVA-L09/ncfg/bytel/fr/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/channel/in/COMMON.bin:odm/etc/EVA-L09/ncfg/channel/in/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/channel/tr/COMMON.bin:odm/etc/EVA-L09/ncfg/channel/tr/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/channel/tw/COMMON.bin:odm/etc/EVA-L09/ncfg/channel/tw/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/claro/la/COMMON.bin:odm/etc/EVA-L09/ncfg/claro/la/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/dt/ar/COMMON.bin:odm/etc/EVA-L09/ncfg/dt/ar/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/dt/at/COMMON.bin:odm/etc/EVA-L09/ncfg/dt/at/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/dt/cz/COMMON.bin:odm/etc/EVA-L09/ncfg/dt/cz/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/dt/de/COMMON.bin:odm/etc/EVA-L09/ncfg/dt/de/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/dt/gr/COMMON.bin:odm/etc/EVA-L09/ncfg/dt/gr/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/dt/hr/COMMON.bin:odm/etc/EVA-L09/ncfg/dt/hr/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/dt/hu/COMMON.bin:odm/etc/EVA-L09/ncfg/dt/hu/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/dt/me/COMMON.bin:odm/etc/EVA-L09/ncfg/dt/me/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/dt/mk/COMMON.bin:odm/etc/EVA-L09/ncfg/dt/mk/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/dt/nl/COMMON.bin:odm/etc/EVA-L09/ncfg/dt/nl/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/dt/pl/COMMON.bin:odm/etc/EVA-L09/ncfg/dt/pl/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/dt/ro/COMMON.bin:odm/etc/EVA-L09/ncfg/dt/ro/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/dt/sk/COMMON.bin:odm/etc/EVA-L09/ncfg/dt/sk/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/dt/tr/COMMON.bin:odm/etc/EVA-L09/ncfg/dt/tr/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/ee/gb/COMMON.bin:odm/etc/EVA-L09/ncfg/ee/gb/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/entel/la/COMMON.bin:odm/etc/EVA-L09/ncfg/entel/la/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/h3g/at/COMMON.bin:odm/etc/EVA-L09/ncfg/h3g/at/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/h3g/gb/COMMON.bin:odm/etc/EVA-L09/ncfg/h3g/gb/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/h3g/ie/COMMON.bin:odm/etc/EVA-L09/ncfg/h3g/ie/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/h3g/it/COMMON.bin:odm/etc/EVA-L09/ncfg/h3g/it/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/h3gvolte/gb/COMMON.bin:odm/etc/EVA-L09/ncfg/h3gvolte/gb/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/hw/default/COMMON.bin:odm/etc/EVA-L09/ncfg/hw/default/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/hw/eu/COMMON.bin:odm/etc/EVA-L09/ncfg/hw/eu/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/hw/gcf/COMMON.bin:odm/etc/EVA-L09/ncfg/hw/gcf/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/hw/jp/COMMON.bin:odm/etc/EVA-L09/ncfg/hw/jp/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/hw/la/COMMON.bin:odm/etc/EVA-L09/ncfg/hw/la/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/hw/meafnaf/COMMON.bin:odm/etc/EVA-L09/ncfg/hw/meafnaf/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/hw/normal/COMMON.bin:odm/etc/EVA-L09/ncfg/hw/normal/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/hw/ru/COMMON.bin:odm/etc/EVA-L09/ncfg/hw/ru/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/hw/spcseas/COMMON.bin:odm/etc/EVA-L09/ncfg/hw/spcseas/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/il/cellcom/COMMON.bin:odm/etc/EVA-L09/ncfg/il/cellcom/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/il/hotmobile/COMMON.bin:odm/etc/EVA-L09/ncfg/il/hotmobile/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/il/openmarket/COMMON.bin:odm/etc/EVA-L09/ncfg/il/openmarket/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/il/orange/COMMON.bin:odm/etc/EVA-L09/ncfg/il/orange/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/il/partner/COMMON.bin:odm/etc/EVA-L09/ncfg/il/partner/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/il/pelephone/COMMON.bin:odm/etc/EVA-L09/ncfg/il/pelephone/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/iusacell/mx/COMMON.bin:odm/etc/EVA-L09/ncfg/iusacell/mx/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/meo/pt/COMMON.bin:odm/etc/EVA-L09/ncfg/meo/pt/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/movistar/co/COMMON.bin:odm/etc/EVA-L09/ncfg/movistar/co/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/mtn/za/COMMON.bin:odm/etc/EVA-L09/ncfg/mtn/za/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/nos/pt/COMMON.bin:odm/etc/EVA-L09/ncfg/nos/pt/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/o2/de/COMMON.bin:odm/etc/EVA-L09/ncfg/o2/de/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/o2/gb/COMMON.bin:odm/etc/EVA-L09/ncfg/o2/gb/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/orange/all/COMMON.bin:odm/etc/EVA-L09/ncfg/orange/all/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/orange/be/COMMON.bin:odm/etc/EVA-L09/ncfg/orange/be/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/orange/es/COMMON.bin:odm/etc/EVA-L09/ncfg/orange/es/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/orange/fr/COMMON.bin:odm/etc/EVA-L09/ncfg/orange/fr/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/orange/pl/COMMON.bin:odm/etc/EVA-L09/ncfg/orange/pl/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/orange/pt/COMMON.bin:odm/etc/EVA-L09/ncfg/orange/pt/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/orange/ro/COMMON.bin:odm/etc/EVA-L09/ncfg/orange/ro/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/orange/sk/COMMON.bin:odm/etc/EVA-L09/ncfg/orange/sk/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/orange/volte/COMMON.bin:odm/etc/EVA-L09/ncfg/orange/volte/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/p4/pl/COMMON.bin:odm/etc/EVA-L09/ncfg/p4/pl/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/polkomtel/pl/COMMON.bin:odm/etc/EVA-L09/ncfg/polkomtel/pl/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/sfr/fr/COMMON.bin:odm/etc/EVA-L09/ncfg/sfr/fr/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/spark/nz/COMMON.bin:odm/etc/EVA-L09/ncfg/spark/nz/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/tef/normal/COMMON.bin:odm/etc/EVA-L09/ncfg/tef/normal/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/telcel/mx/COMMON.bin:odm/etc/EVA-L09/ncfg/telcel/mx/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/telefonica/la/COMMON.bin:odm/etc/EVA-L09/ncfg/telefonica/la/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/telekom/si/COMMON.bin:odm/etc/EVA-L09/ncfg/telekom/si/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/telstra/au/COMMON.bin:odm/etc/EVA-L09/ncfg/telstra/au/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/ti/it/COMMON.bin:odm/etc/EVA-L09/ncfg/ti/it/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/tigo/bo/COMMON.bin:odm/etc/EVA-L09/ncfg/tigo/bo/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/tigo/la/COMMON.bin:odm/etc/EVA-L09/ncfg/tigo/la/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vdf2d/nz/COMMON.bin:odm/etc/EVA-L09/ncfg/vdf2d/nz/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vha/au/COMMON.bin:odm/etc/EVA-L09/ncfg/vha/au/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodacom/za/COMMON.bin:odm/etc/EVA-L09/ncfg/vodacom/za/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/al/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/al/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/au/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/au/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/be/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/be/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/ch/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/ch/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/cy/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/cy/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/cz/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/cz/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/de/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/de/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/default/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/default/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/devolte/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/devolte/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/eg/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/eg/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/es/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/es/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/esvolte/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/esvolte/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/gb/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/gb/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/gr/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/gr/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/hr/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/hr/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/hu/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/hu/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/ie/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/ie/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/is/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/is/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/it/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/it/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/itvolte/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/itvolte/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/mt/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/mt/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/nl/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/nl/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/nz/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/nz/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/pt/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/pt/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/ptvolte/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/ptvolte/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/ro/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/ro/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/si/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/si/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/tr/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/tr/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/uk/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/uk/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/vodafone/za/COMMON.bin:odm/etc/EVA-L09/ncfg/vodafone/za/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/volte/normal/COMMON.bin:odm/etc/EVA-L09/ncfg/volte/normal/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/wind/it/COMMON.bin:odm/etc/EVA-L09/ncfg/wind/it/COMMON.bin
++odm/hw_odm/EVA-L09/ncfg/wom/cl/COMMON.bin:odm/etc/EVA-L09/ncfg/wom/cl/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/AIRTEL_IN.ato:odm/etc/EVA-L19/ncfg/AIRTEL_IN.ato
++odm/hw_odm/EVA-L19/ncfg/COMMON.bin:odm/etc/EVA-L19/ncfg/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/CONFIG.bin:odm/etc/EVA-L19/ncfg/CONFIG.bin
++odm/hw_odm/EVA-L19/ncfg/IDEA_IN.ato:odm/etc/EVA-L19/ncfg/IDEA_IN.ato
++odm/hw_odm/EVA-L19/ncfg/RIL_IN.ato:odm/etc/EVA-L19/ncfg/RIL_IN.ato
++odm/hw_odm/EVA-L19/ncfg/TEST.ato:odm/etc/EVA-L19/ncfg/TEST.ato
++odm/hw_odm/EVA-L19/ncfg/TEST_BJ.ato:odm/etc/EVA-L19/ncfg/TEST_BJ.ato
++odm/hw_odm/EVA-L19/ncfg/TEST_SH.ato:odm/etc/EVA-L19/ncfg/TEST_SH.ato
++odm/hw_odm/EVA-L19/ncfg/TEST_WH.ato:odm/etc/EVA-L19/ncfg/TEST_WH.ato
++odm/hw_odm/EVA-L19/ncfg/TEST_XA.ato:odm/etc/EVA-L19/ncfg/TEST_XA.ato
++odm/hw_odm/EVA-L19/ncfg/VDF_IN.ato:odm/etc/EVA-L19/ncfg/VDF_IN.ato
++odm/hw_odm/EVA-L19/ncfg/channel/au/COMMON.bin:odm/etc/EVA-L19/ncfg/channel/au/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/channelvolte/la/COMMON.bin:odm/etc/EVA-L19/ncfg/channelvolte/la/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/cmcc/cn/COMMON.bin:odm/etc/EVA-L19/ncfg/cmcc/cn/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/cmcccta/cn/COMMON.bin:odm/etc/EVA-L19/ncfg/cmcccta/cn/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/cmcciot/cn/COMMON.bin:odm/etc/EVA-L19/ncfg/cmcciot/cn/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/dualcu/cn/COMMON.bin:odm/etc/EVA-L19/ncfg/dualcu/cn/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/dualcucta/cn/COMMON.bin:odm/etc/EVA-L19/ncfg/dualcucta/cn/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/hw/default/COMMON.bin:odm/etc/EVA-L19/ncfg/hw/default/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/hw/eu/COMMON.bin:odm/etc/EVA-L19/ncfg/hw/eu/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/hw/la/COMMON.bin:odm/etc/EVA-L19/ncfg/hw/la/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/hw/meafnaf/COMMON.bin:odm/etc/EVA-L19/ncfg/hw/meafnaf/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/hw/normal/COMMON.bin:odm/etc/EVA-L19/ncfg/hw/normal/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/hw/ru/COMMON.bin:odm/etc/EVA-L19/ncfg/hw/ru/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/hw/spcseas/COMMON.bin:odm/etc/EVA-L19/ncfg/hw/spcseas/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/mts/by/COMMON.bin:odm/etc/EVA-L19/ncfg/mts/by/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/singtel/sg/COMMON.bin:odm/etc/EVA-L19/ncfg/singtel/sg/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/unicom/cn/COMMON.bin:odm/etc/EVA-L19/ncfg/unicom/cn/COMMON.bin
++odm/hw_odm/EVA-L19/ncfg/volte/normal/COMMON.bin:odm/etc/EVA-L19/ncfg/volte/normal/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/AIRTEL_IN.ato:odm/etc/EVA-L29/ncfg/AIRTEL_IN.ato
++odm/hw_odm/EVA-L29/ncfg/COMMON.bin:odm/etc/EVA-L29/ncfg/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/CONFIG.bin:odm/etc/EVA-L29/ncfg/CONFIG.bin
++odm/hw_odm/EVA-L29/ncfg/IDEA_IN.ato:odm/etc/EVA-L29/ncfg/IDEA_IN.ato
++odm/hw_odm/EVA-L29/ncfg/RIL_IN.ato:odm/etc/EVA-L29/ncfg/RIL_IN.ato
++odm/hw_odm/EVA-L29/ncfg/TEST.ato:odm/etc/EVA-L29/ncfg/TEST.ato
++odm/hw_odm/EVA-L29/ncfg/TEST_BJ.ato:odm/etc/EVA-L29/ncfg/TEST_BJ.ato
++odm/hw_odm/EVA-L29/ncfg/TEST_SH.ato:odm/etc/EVA-L29/ncfg/TEST_SH.ato
++odm/hw_odm/EVA-L29/ncfg/TEST_WH.ato:odm/etc/EVA-L29/ncfg/TEST_WH.ato
++odm/hw_odm/EVA-L29/ncfg/TEST_XA.ato:odm/etc/EVA-L29/ncfg/TEST_XA.ato
++odm/hw_odm/EVA-L29/ncfg/VDF_IN.ato:odm/etc/EVA-L29/ncfg/VDF_IN.ato
++odm/hw_odm/EVA-L29/ncfg/all/cn/COMMON.bin:odm/etc/EVA-L29/ncfg/all/cn/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/allcta/cn/COMMON.bin:odm/etc/EVA-L29/ncfg/allcta/cn/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/channel/au/COMMON.bin:odm/etc/EVA-L29/ncfg/channel/au/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/channelvolte/la/COMMON.bin:odm/etc/EVA-L29/ncfg/channelvolte/la/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/hw/default/COMMON.bin:odm/etc/EVA-L29/ncfg/hw/default/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/hw/eu/COMMON.bin:odm/etc/EVA-L29/ncfg/hw/eu/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/hw/la/COMMON.bin:odm/etc/EVA-L29/ncfg/hw/la/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/hw/meafnaf/COMMON.bin:odm/etc/EVA-L29/ncfg/hw/meafnaf/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/hw/meafnafsingle/COMMON.bin:odm/etc/EVA-L29/ncfg/hw/meafnafsingle/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/hw/normal/COMMON.bin:odm/etc/EVA-L29/ncfg/hw/normal/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/hw/ru/COMMON.bin:odm/etc/EVA-L29/ncfg/hw/ru/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/hw/spcseas/COMMON.bin:odm/etc/EVA-L29/ncfg/hw/spcseas/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/mts/by/COMMON.bin:odm/etc/EVA-L29/ncfg/mts/by/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/singtel/sg/COMMON.bin:odm/etc/EVA-L29/ncfg/singtel/sg/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/telecomcta/cn/COMMON.bin:odm/etc/EVA-L29/ncfg/telecomcta/cn/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/telecomiot/cn/COMMON.bin:odm/etc/EVA-L29/ncfg/telecomiot/cn/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/telecomxaps/cn/COMMON.bin:odm/etc/EVA-L29/ncfg/telecomxaps/cn/COMMON.bin
++odm/hw_odm/EVA-L29/ncfg/volte/normal/COMMON.bin:odm/etc/EVA-L29/ncfg/volte/normal/COMMON.bin
+-- 
+2.53.0
+

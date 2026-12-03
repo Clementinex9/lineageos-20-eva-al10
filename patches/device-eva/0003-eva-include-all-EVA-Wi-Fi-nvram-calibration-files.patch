@@ -1,0 +1,32 @@
+From 10df5be634eca3aef077bc96601228ded885b8c7 Mon Sep 17 00:00:00 2001
+From: patrick <patrick@local>
+Date: Wed, 2 Dec 2026 10:05:27 -0500
+Subject: [PATCH 3/3] eva: include all EVA Wi-Fi nvram calibration files
+
+Change-Id: I71e762f3427aad954a4ce47a53a738a210fb1804
+---
+ proprietary-files.txt | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/proprietary-files.txt b/proprietary-files.txt
+index 2856ae7..426d003 100644
+--- a/proprietary-files.txt
++++ b/proprietary-files.txt
+@@ -227,7 +227,14 @@ odm/etc/firmware/libpn548ad_fw.so:vendor/lib64/libpn548ad_fw.so
+ # Nvram
+ vendor/firmware/nvram43455_hw.txt
+ vendor/firmware/nvram43455_hw_vn1.txt
++vendor/firmware/nvram43455_hw_eva.txt
+ vendor/firmware/nvram43455_hw_eva_sar.txt
++vendor/firmware/nvram43455_hw_eva_TUCL.txt
++vendor/firmware/nvram43455_hw_eva_TUCL_oversea.txt
++vendor/firmware/nvram43455_hw_eva_TUGL.txt
++vendor/firmware/nvram43455_hw_eva_TUGL_oversea.txt
++vendor/firmware/nvram43455_hw_eva_ULG.txt
++vendor/firmware/nvram43455_hw_eva_ULG_oversea.txt
+ 
+ # Touchscreen firmware
+ odm/etc/firmware/ts/EVA_110800_AFT_param.csv
+-- 
+2.53.0
+

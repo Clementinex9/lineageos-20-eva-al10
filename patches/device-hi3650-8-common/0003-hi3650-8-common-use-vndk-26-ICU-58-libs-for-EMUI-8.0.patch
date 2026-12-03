@@ -1,0 +1,38 @@
+From 126c35dc0b026e6ee8c3ee2a904d266586ada490 Mon Sep 17 00:00:00 2001
+From: patrick <patrick@local>
+Date: Wed, 2 Dec 2026 10:05:27 -0500
+Subject: [PATCH 3/4] hi3650-8-common: use vndk-26 ICU 58 libs for EMUI 8.0
+ vendor blobs
+
+Change-Id: I165add8e14c21e0850c8fbc5ef850587bd034e9d
+---
+ proprietary-files.txt | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/proprietary-files.txt b/proprietary-files.txt
+index 18a2a2c..89c79a7 100644
+--- a/proprietary-files.txt
++++ b/proprietary-files.txt
+@@ -40,8 +40,8 @@ vendor/etc/bluetooth/bt_vendor.conf
+ 
+ # Camera
+ lib64/libft2.so:vendor/lib64/libft2.so
+-lib64/libicui18n.so:vendor/lib64/libicui18n.so
+-lib64/libicuuc.so:vendor/lib64/libicuuc.so
++system/lib64/vndk-26/libicui18n.so:vendor/lib64/libicui18n.so
++system/lib64/vndk-26/libicuuc.so:vendor/lib64/libicuuc.so
+ system/lib64/vndk-26/libskia.so:vendor/lib64/libskia.so
+ vendor/lib/libAfStatCalc.so
+ vendor/lib/libBestShot.so
+@@ -298,7 +298,7 @@ vendor/lib64/libgnss_supl20if_hisi.so
+ vendor/lib64/libgps_factory_test.so
+ vendor/lib64/libviagpsrpc.so
+ vendor/lib64/libxmodemgpsrpc.so
+-lib64/libicuuc.so:vendor/lib64/libicuuc-v27.so
++system/lib64/vndk-26/libicuuc.so:vendor/lib64/libicuuc-v27.so
+ 
+ # GPS (Hardware)
+ vendor/bin/hw/vendor.huawei.hardware.gnss@1.0-service
+-- 
+2.53.0
+

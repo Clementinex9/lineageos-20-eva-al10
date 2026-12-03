@@ -1,0 +1,27 @@
+From edd9f821ec0ec0c4a88d5faf3c04ad2064a49c63 Mon Sep 17 00:00:00 2001
+From: patrick <patrick@local>
+Date: Wed, 2 Dec 2026 10:29:10 -0500
+Subject: [PATCH 4/4] hi3650-8-common: drop invalid teecd_data_file context on
+ /sec_storage
+
+Change-Id: I5f3c73ec8d12f07c6c3c9c0fd9bc14ce0c23eaf7
+---
+ rootdir/etc/fstab.hi3650 | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/rootdir/etc/fstab.hi3650 b/rootdir/etc/fstab.hi3650
+index d358eb5..f357d16 100644
+--- a/rootdir/etc/fstab.hi3650
++++ b/rootdir/etc/fstab.hi3650
+@@ -10,7 +10,7 @@ odm                                                     /odm          ext4    ro
+ /dev/block/platform/hi_mci.0/by-name/cache              /cache        ext4    rw,nosuid,nodev,noatime,data=ordered wait,check
+ /dev/block/platform/hi_mci.0/by-name/misc               /misc         emmc    defaults        defaults
+ /dev/block/platform/hi_mci.0/by-name/preavs             /metadata     ext4    noatime,nosuid,nodev,noauto_da_alloc,discard,journal_checksum,data=ordered,errors=panic wait,first_stage_mount,formattable,check
+-/dev/block/platform/hi_mci.0/by-name/secure_storage     /sec_storage  ext4    rw,nosuid,nodev,noatime,discard,auto_da_alloc,mblk_io_submit,data=journal,context=u:object_r:teecd_data_file:s0 wait,nofail
++/dev/block/platform/hi_mci.0/by-name/secure_storage     /sec_storage  ext4    rw,nosuid,nodev,noatime,discard,auto_da_alloc,mblk_io_submit,data=journal wait,nofail
+ 
+ /devices/hi_mci.1/mmc_host/mmc1/*                       auto                auto      defaults                                      voldmanaged=sdcard:auto,noemulatedsd
+ /devices/platform/hi_mci.1/mmc_host/mmc1/*              auto                auto      defaults                                      voldmanaged=sdcard:auto,noemulatedsd
+-- 
+2.53.0
+

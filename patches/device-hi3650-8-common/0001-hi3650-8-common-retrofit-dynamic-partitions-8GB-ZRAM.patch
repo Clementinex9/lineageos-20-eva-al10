@@ -1,0 +1,1110 @@
+From 1279ee1448f329847c0b6b05c77327eaf5d561e8 Mon Sep 17 00:00:00 2001
+From: patrick <patrick@local>
+Date: Wed, 2 Dec 2026 07:28:18 -0500
+Subject: [PATCH 1/4] hi3650-8-common: retrofit dynamic partitions, 8GB ZRAM,
+ and EMUI8 cleanup
+
+Change-Id: Ia6195f08448c344879a730926b944d91814104be
+---
+ Android.mk                    |   7 +-
+ BoardConfigCommon.mk          |  37 +-
+ common.mk                     |  16 +-
+ extract-files.sh              |  20 +-
+ manifest.xml                  |   2 -
+ proprietary-files.txt         | 632 +---------------------------------
+ rootdir/etc/fstab.hi3650      |   9 +-
+ rootdir/etc/init.hi3650.rc    |  23 +-
+ rootdir/etc/init.platform.rc  |   5 +-
+ rootdir/etc/init.tee.rc       |   1 +
+ sepolicy/vendor/device.te     |   1 +
+ sepolicy/vendor/file_contexts |   9 +
+ 12 files changed, 65 insertions(+), 697 deletions(-)
+ create mode 100644 sepolicy/vendor/device.te
+
+diff --git a/Android.mk b/Android.mk
+index 9a5173d..035c54d 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -31,10 +31,5 @@ $(VENDOR_NATIVE_PACKAGES_FIXUP): $(TARGET_OUT_VENDOR)/etc/native_packages.bin
+ 	@echo "Move vendor native_packages.bin to native_packages.xml"
+ 	$(hide) mv $(TARGET_OUT_VENDOR)/etc/native_packages.bin $@
+ 
+-SYSTEM_NATIVE_PACKAGES_FIXUP := $(PRODUCT_OUT)/system/etc/native_packages.xml
+-$(SYSTEM_NATIVE_PACKAGES_FIXUP): $(PRODUCT_OUT)/system/etc/native_packages.bin
+-	@echo "Move system native_packages.bin to native_packages.xml"
+-	$(hide) mv $(PRODUCT_OUT)/system/etc/native_packages.bin $@
+-
+-ALL_DEFAULT_INSTALLED_MODULES += $(SYSTEM_NATIVE_PACKAGES_FIXUP) $(VENDOR_NATIVE_PACKAGES_FIXUP) $(EGL_32_SYMLINKS) $(EGL_64_SYMLINKS)
++ALL_DEFAULT_INSTALLED_MODULES += $(VENDOR_NATIVE_PACKAGES_FIXUP) $(EGL_32_SYMLINKS) $(EGL_64_SYMLINKS)
+ endif
+diff --git a/BoardConfigCommon.mk b/BoardConfigCommon.mk
+index c5fa566..6a6ecda 100644
+--- a/BoardConfigCommon.mk
++++ b/BoardConfigCommon.mk
+@@ -34,6 +34,7 @@ BOARD_CUSTOM_BOOTIMG := true
+ BOARD_CUSTOM_BOOTIMG_MK := hardware/hisi/mkbootimg.mk
+ BOARD_KERNEL_CMDLINE := loglevel=4 initcall_debug=n page_tracker=on slub_min_objects=12 unmovable_isolate1=2:192M,3:224M,4:256M printktimer=0xfff0a000,0x534,0x538
+ BOARD_KERNEL_CMDLINE += androidboot.init_fatal_reboot_target=recovery loop.max_part=7
++BOARD_KERNEL_CMDLINE += androidboot.super_partition=system
+ BOARD_KERNEL_BASE := 0x00478000
+ BOARD_KERNEL_OFFSET := 0x00008000
+ BOARD_KERNEL_PAGESIZE := 2048
+@@ -56,6 +57,7 @@ TARGET_ADDITIONAL_GRALLOC_10_USAGE_BITS := 0x2080000
+ # Filesystem
+ BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
+ BOARD_ODMIMAGE_FILE_SYSTEM_TYPE := ext4
++BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
+ BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
+ TARGET_COPY_OUT_ODM := odm
+ TARGET_COPY_OUT_VENDOR := vendor
+@@ -82,22 +84,39 @@ TARGET_KERNEL_ADDITIONAL_FLAGS := \
+ MALLOC_SVELTE_FOR_LIBC32 := true
+ 
+ # Partitions
+-BOARD_BOOTIMAGE_PARTITION_SIZE := 25165824 # mmcblk0p31 (24576*1024)
++BOARD_FLASH_BLOCK_SIZE := 131072
++BOARD_BOOTIMAGE_PARTITION_SIZE := 25165824 # mmcblk0p30 (24576*1024)
+ BOARD_BOOTRAMDISKIMAGE_PARTITION_SIZE := 16777216 # mmcblk0p31 (16384*1024)
+-BOARD_CACHEIMAGE_PARTITION_SIZE := 134217728 # mmcblk0p43 (131072*1024)
+-BOARD_ODMIMAGE_PARTITION_SIZE := 134217728 # mmcblk0p44 (131072*1024)
+-BOARD_RECOVERYIMAGE_PARTITION_SIZE := 33554432 # mmcblk0p33 (32768*1024)
++BOARD_CACHEIMAGE_PARTITION_SIZE := 134217728 # mmcblk0p44 (131072*1024)
++BOARD_RECOVERYIMAGE_PARTITION_SIZE := 33554432 # mmcblk0p32 (32768*1024)
+ BOARD_RECVENDORIMAGE_PARTITION_SIZE := 16777216 # mmcblk0p33 (16384*1024)
+-BOARD_SYSTEMIMAGE_PARTITION_SIZE := 2080374784 # mmcblk0p52 (3817472*1024)
+-BOARD_USERDATAIMAGE_PARTITION_SIZE := 26935820288 # mmcblk0p59 (53043200*1024)
+-BOARD_VENDORIMAGE_PARTITION_SIZE ?= 637534208 # mmcblk0p57 (802816*1024)
++BOARD_USERDATAIMAGE_PARTITION_SIZE := 58204356608 # mmcblk0p60
++BOARD_USES_METADATA_PARTITION := true
++
++# Partitions - dynamic
++BOARD_SUPER_PARTITION_BLOCK_DEVICES := cust odm preas product system vendor
++BOARD_SUPER_PARTITION_CUST_DEVICE_SIZE := 201326592
++BOARD_SUPER_PARTITION_ODM_DEVICE_SIZE := 134217728
++BOARD_SUPER_PARTITION_PREAS_DEVICE_SIZE := 125829120
++BOARD_SUPER_PARTITION_PRODUCT_DEVICE_SIZE := 201326592
++BOARD_SUPER_PARTITION_SYSTEM_DEVICE_SIZE := 2004877312
++BOARD_SUPER_PARTITION_VENDOR_DEVICE_SIZE := 570425344
++
++BOARD_SUPER_PARTITION_SIZE := $(shell expr $(BOARD_SUPER_PARTITION_CUST_DEVICE_SIZE) + $(BOARD_SUPER_PARTITION_ODM_DEVICE_SIZE) + $(BOARD_SUPER_PARTITION_PREAS_DEVICE_SIZE) + $(BOARD_SUPER_PARTITION_PRODUCT_DEVICE_SIZE) + $(BOARD_SUPER_PARTITION_SYSTEM_DEVICE_SIZE) + $(BOARD_SUPER_PARTITION_VENDOR_DEVICE_SIZE))
++BOARD_SUPER_PARTITION_GROUPS := huawei_dynamic_partitions
++BOARD_HUAWEI_DYNAMIC_PARTITIONS_PARTITION_LIST := odm system vendor
++BOARD_HUAWEI_DYNAMIC_PARTITIONS_SIZE := $(shell expr $(BOARD_SUPER_PARTITION_SIZE) - 4194304)
++BOARD_SUPER_PARTITION_METADATA_DEVICE := system
++
++BOARD_SYSTEMIMAGE_PARTITION_RESERVED_SIZE := 30720000
++BOARD_ODMIMAGE_PARTITION_RESERVED_SIZE := 30720000
++BOARD_VENDORIMAGE_PARTITION_RESERVED_SIZE := 30720000
+ 
+ # Platform
+ TARGET_BOARD_PLATFORM := hi3650
+ 
+ # Properties
+ TARGET_PRODUCT_PROP += $(COMMON_PATH)/product.prop
+-TARGET_SYSTEM_PROP += $(COMMON_PATH)/system.prop
+ TARGET_VENDOR_PROP += $(COMMON_PATH)/vendor.prop
+ 
+ # SEPolicy
+@@ -110,7 +129,7 @@ TARGET_RECOVERY_PIXEL_FORMAT := "BGRA_8888"
+ TARGET_RECOVERY_FSTAB := $(COMMON_PATH)/rootdir/etc/fstab.hi3650
+ 
+ # Releasetools
+-TARGET_RELEASETOOLS_EXTENSIONS := hardware/hisi/releasetools
++TARGET_RELEASETOOLS_EXTENSIONS := hardware/huawei/releasetools
+ 
+ # RIL
+ ENABLE_VENDOR_RIL_SERVICE := true
+diff --git a/common.mk b/common.mk
+index aaa955c..2027596 100644
+--- a/common.mk
++++ b/common.mk
+@@ -124,6 +124,9 @@ PRODUCT_PACKAGES += \
+ # Hisi
+ PRODUCT_PACKAGES += \
+     hisi_init \
++    libchrlog \
++    libhwlog \
++    libimonitor \
+     libxcollie
+ 
+ # Health
+@@ -135,10 +138,6 @@ PRODUCT_PACKAGES += \
+ # HIDL
+ PRODUCT_ENFORCE_VINTF_MANIFEST_OVERRIDE := true
+ 
+-# IMS
+-PRODUCT_COPY_FILES += \
+-    $(LOCAL_PATH)/configs/privapp-permissions-com.huawei.ims.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-com.huawei.ims.xml
+-
+ # Keymaster
+ PRODUCT_PACKAGES += \
+     android.hardware.keymaster@3.0-service \
+@@ -187,6 +186,13 @@ PRODUCT_ENFORCE_RRO_TARGETS := *
+ PRODUCT_PACKAGES += \
+     libpcap.vendor
+ 
++# fastbootd
++PRODUCT_PACKAGES += \
++    fastbootd
++
++# Partitions
++PRODUCT_USE_DYNAMIC_PARTITIONS := true
++
+ # Permissions
+ PRODUCT_COPY_FILES += \
+     frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
+@@ -280,7 +286,6 @@ PRODUCT_PACKAGES += \
+     libui_shim.vendor \
+     libpiex_shim \
+     libsensor_vendor \
+-    libshim_emcom \
+     libshim_hwcam \
+     libshim_log \
+     libshim_ui \
+@@ -327,7 +332,6 @@ PRODUCT_PACKAGES += \
+ 
+ PRODUCT_PACKAGES += \
+     WifiOverlay \
+-    TelephonyOverlayHuawei \
+     TetheringConfigOverlay
+ 
+ # Inherit broadcomm common WiFi configs
+diff --git a/extract-files.sh b/extract-files.sh
+index 2d6d49e..55edad9 100755
+--- a/extract-files.sh
++++ b/extract-files.sh
+@@ -65,12 +65,6 @@ function blob_fixup() {
+ 	    sed -i 's/GB2312/iso-8859-1/g' "${2}"
+ 	    sed -i 's/xmlversion/xml version/g' "${2}"
+             ;;
+-        vendor/etc/init/android.hardware.drm@1.0-service.widevine.rc)
+-            sed -i 's/preavs/vendor/g' "${2}"
+-            ;;
+-        lib64/libemcomutil.so)
+-            "${PATCHELF}" --add-needed "libshim_emcom.so" "${2}"
+-            ;;
+         vendor/lib*/egl/libGLES_mali.so|vendor/lib*/hw/gralloc.hi3650.so)
+             "${PATCHELF}" --add-needed "libutilscallstack.so" "${2}"
+             ;;
+@@ -81,12 +75,6 @@ function blob_fixup() {
+         vendor/lib*/hw/camera.hi3650.so)
+             "${PATCHELF}" --add-needed "libui_shim.so" "${2}"
+             ;;
+-        vendor/lib*/mediadrm/libwvdrmengine.so)
+-            "${PATCHELF}" --replace-needed "libprotobuf-cpp-lite.so" "libprotobuf-cpp-lite-v29.so" "${2}"
+-            ;;
+-        vendor/lib*/libwvhidl.so)
+-            "${PATCHELF}" --replace-needed "libprotobuf-cpp-lite.so" "libprotobuf-cpp-lite-v29.so" "${2}"
+-            ;;
+         vendor/lib*/libcamera_algo.so)
+             sed -i 's|libgui.so|guivnd.so|g' "${2}"
+             "${PATCHELF}" --add-needed "libui_shim.so" "${2}"
+@@ -126,9 +114,6 @@ function blob_fixup() {
+         vendor/lib*/libRefocusContrastPosition.so)
+             patchelf --add-needed "libshim_log.so" "${2}"
+             ;;
+-        vendor/lib*/libhwlog.so)
+-            "${PATCHELF}" --add-needed "libshim_log.so" "${2}"
+-            ;;
+         vendor/lib*/soundfx/libhuaweiprocessing.so)
+             "${PATCHELF}" --remove-needed "libicuuc.so" "${2}"
+             ;;
+@@ -148,7 +133,7 @@ function blob_fixup() {
+         vendor/bin/modemlogcat_lte)
+             "${PATCHELF}" --add-needed "libshim_utils.so" "${2}"
+             ;;
+-        vendor/bin/system_teecd|vendor/bin/teecd)
++        vendor/bin/teecd)
+             "${SIGSCAN}" -p "1f 05 00 71 41 03 00 54" -P "1f 05 00 71 1a 00 00 14" -f "${2}"
+             ;;
+         vendor/bin/gpsdaemon)
+@@ -157,9 +142,6 @@ function blob_fixup() {
+         vendor/bin/glgps*)
+             sed -i "s/SSLv3_client_method/SSLv23_method\x00\x00\x00\x00\x00\x00/" "${2}"
+             ;;
+-        vendor/bin/hw/android.hardware.drm@1.0-service.widevine)
+-            "${PATCHELF}" --add-needed "libbase_shim.so" "${2}"
+-            ;;
+         vendor/lib*/vendor.huawei.hardware.graphics.gpucommon@1.0.so)
+             "${PATCHELF}" --add-needed "android.hardware.graphics.common@1.0_types.so" "${2}"
+             ;;
+diff --git a/manifest.xml b/manifest.xml
+index 7354e01..9f19c92 100644
+--- a/manifest.xml
++++ b/manifest.xml
+@@ -60,12 +60,10 @@
+         <interface>
+             <name>ICryptoFactory</name>
+             <instance>default</instance>
+-            <instance>widevine</instance>
+         </interface>
+         <interface>
+             <name>IDrmFactory</name>
+             <instance>default</instance>
+-            <instance>widevine</instance>
+         </interface>
+     </hal>
+     <hal format="hidl">
+diff --git a/proprietary-files.txt b/proprietary-files.txt
+index 5b4b5a8..18a2a2c 100644
+--- a/proprietary-files.txt
++++ b/proprietary-files.txt
+@@ -42,13 +42,7 @@ vendor/etc/bluetooth/bt_vendor.conf
+ lib64/libft2.so:vendor/lib64/libft2.so
+ lib64/libicui18n.so:vendor/lib64/libicui18n.so
+ lib64/libicuuc.so:vendor/lib64/libicuuc.so
+-lib64/libskia.so:vendor/lib64/libskia.so
+-odm/lib/libDocBeauty.so
+-odm/lib/libFNVfbEngineLib.so
+-odm/lib/libSFBE.so
+-odm/lib64/libDocBeauty.so
+-odm/lib64/libFNVfbEngineLib.so
+-odm/lib64/libSFBE.so
++system/lib64/vndk-26/libskia.so:vendor/lib64/libskia.so
+ vendor/lib/libAfStatCalc.so
+ vendor/lib/libBestShot.so
+ vendor/lib/libFaceBeautyMeiwo.so
+@@ -173,65 +167,6 @@ odm/hw_odm/ncfg/TEST.ato:odm/etc/ncfg/TEST.ato
+ odm/hw_odm/ncfg/VDF_IN.ato:odm/etc/ncfg/VDF_IN.ato
+ odm/hw_odm/ncfg/IDEA_IN.ato:odm/etc/ncfg/IDEA_IN.ato
+ odm/hw_odm/BASE.xml:odm/etc/BASE.xml
+-odm/hw_odm/NXT-L09/ncfg/vha/au/COMMON.bin:odm/etc/NXT-L09/ncfg/vha/au/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/h3g/ie/COMMON.bin:odm/etc/NXT-L09/ncfg/h3g/ie/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/h3g/at/COMMON.bin:odm/etc/NXT-L09/ncfg/h3g/at/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/h3g/it/COMMON.bin:odm/etc/NXT-L09/ncfg/h3g/it/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/tigo/la/COMMON.bin:odm/etc/NXT-L09/ncfg/tigo/la/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/tigo/bo/COMMON.bin:odm/etc/NXT-L09/ncfg/tigo/bo/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/vdf2d/nz/COMMON.bin:odm/etc/NXT-L09/ncfg/vdf2d/nz/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/COMMON.bin:odm/etc/NXT-L09/ncfg/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/vodacom/za/COMMON.bin:odm/etc/NXT-L09/ncfg/vodacom/za/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/telstra/au/COMMON.bin:odm/etc/NXT-L09/ncfg/telstra/au/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/p4/pl/COMMON.bin:odm/etc/NXT-L09/ncfg/p4/pl/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/mtn/za/COMMON.bin:odm/etc/NXT-L09/ncfg/mtn/za/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/iusacell/mx/COMMON.bin:odm/etc/NXT-L09/ncfg/iusacell/mx/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/polkomtel/pl/COMMON.bin:odm/etc/NXT-L09/ncfg/polkomtel/pl/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/wind/it/COMMON.bin:odm/etc/NXT-L09/ncfg/wind/it/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/entel/la/COMMON.bin:odm/etc/NXT-L09/ncfg/entel/la/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/movistar/co/COMMON.bin:odm/etc/NXT-L09/ncfg/movistar/co/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/wom/cl/COMMON.bin:odm/etc/NXT-L09/ncfg/wom/cl/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/channelvolte/la/COMMON.bin:odm/etc/NXT-L09/ncfg/channelvolte/la/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/ti/it/COMMON.bin:odm/etc/NXT-L09/ncfg/ti/it/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/telefonica/la/COMMON.bin:odm/etc/NXT-L09/ncfg/telefonica/la/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/il/pelephone/COMMON.bin:odm/etc/NXT-L09/ncfg/il/pelephone/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/il/cellcom/COMMON.bin:odm/etc/NXT-L09/ncfg/il/cellcom/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/il/openmarket/COMMON.bin:odm/etc/NXT-L09/ncfg/il/openmarket/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/il/orange/COMMON.bin:odm/etc/NXT-L09/ncfg/il/orange/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/il/hotmobile/COMMON.bin:odm/etc/NXT-L09/ncfg/il/hotmobile/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/2degrees/nz/COMMON.bin:odm/etc/NXT-L09/ncfg/2degrees/nz/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/sfr/fr/COMMON.bin:odm/etc/NXT-L09/ncfg/sfr/fr/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/claro/la/COMMON.bin:odm/etc/NXT-L09/ncfg/claro/la/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/nos/pt/COMMON.bin:odm/etc/NXT-L09/ncfg/nos/pt/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/meo/pt/COMMON.bin:odm/etc/NXT-L09/ncfg/meo/pt/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/hw/eu/COMMON.bin:odm/etc/NXT-L09/ncfg/hw/eu/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/hw/default/COMMON.bin:odm/etc/NXT-L09/ncfg/hw/default/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/hw/meafnaf/COMMON.bin:odm/etc/NXT-L09/ncfg/hw/meafnaf/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/hw/la/COMMON.bin:odm/etc/NXT-L09/ncfg/hw/la/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/hw/spcseas/COMMON.bin:odm/etc/NXT-L09/ncfg/hw/spcseas/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/hw/normal/COMMON.bin:odm/etc/NXT-L09/ncfg/hw/normal/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/channel/tw/COMMON.bin:odm/etc/NXT-L09/ncfg/channel/tw/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/bytel/fr/COMMON.bin:odm/etc/NXT-L09/ncfg/bytel/fr/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/telcel/mx/COMMON.bin:odm/etc/NXT-L09/ncfg/telcel/mx/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/dt/tr/COMMON.bin:odm/etc/NXT-L09/ncfg/dt/tr/COMMON.bin
+-odm/hw_odm/NXT-L09/ncfg/spark/nz/COMMON.bin:odm/etc/NXT-L09/ncfg/spark/nz/COMMON.bin
+-odm/hw_odm/NXT-L29/ncfg/COMMON.bin:odm/etc/NXT-L29/ncfg/COMMON.bin
+-odm/hw_odm/NXT-L29/ncfg/cmcciot/cn/COMMON.bin:odm/etc/NXT-L29/ncfg/cmcciot/cn/COMMON.bin
+-odm/hw_odm/NXT-L29/ncfg/cmccwhtp/cn/COMMON.bin:odm/etc/NXT-L29/ncfg/cmccwhtp/cn/COMMON.bin
+-odm/hw_odm/NXT-L29/ncfg/channelvolte/la/COMMON.bin:odm/etc/NXT-L29/ncfg/channelvolte/la/COMMON.bin
+-odm/hw_odm/NXT-L29/ncfg/dualcucta/cn/COMMON.bin:odm/etc/NXT-L29/ncfg/dualcucta/cn/COMMON.bin
+-odm/hw_odm/NXT-L29/ncfg/cmcc/cn/COMMON.bin:odm/etc/NXT-L29/ncfg/cmcc/cn/COMMON.bin
+-odm/hw_odm/NXT-L29/ncfg/dualcu/cn/COMMON.bin:odm/etc/NXT-L29/ncfg/dualcu/cn/COMMON.bin
+-odm/hw_odm/NXT-L29/ncfg/hw/normaldb/COMMON.bin:odm/etc/NXT-L29/ncfg/hw/normaldb/COMMON.bin
+-odm/hw_odm/NXT-L29/ncfg/hw/eu/COMMON.bin:odm/etc/NXT-L29/ncfg/hw/eu/COMMON.bin
+-odm/hw_odm/NXT-L29/ncfg/hw/default/COMMON.bin:odm/etc/NXT-L29/ncfg/hw/default/COMMON.bin
+-odm/hw_odm/NXT-L29/ncfg/hw/meafnaf/COMMON.bin:odm/etc/NXT-L29/ncfg/hw/meafnaf/COMMON.bin
+-odm/hw_odm/NXT-L29/ncfg/hw/la/COMMON.bin:odm/etc/NXT-L29/ncfg/hw/la/COMMON.bin
+-odm/hw_odm/NXT-L29/ncfg/hw/spcseas/COMMON.bin:odm/etc/NXT-L29/ncfg/hw/spcseas/COMMON.bin
+-odm/hw_odm/NXT-L29/ncfg/hw/ru/COMMON.bin:odm/etc/NXT-L29/ncfg/hw/ru/COMMON.bin
+-odm/hw_odm/NXT-L29/ncfg/cmcccta/cn/COMMON.bin:odm/etc/NXT-L29/ncfg/cmcccta/cn/COMMON.bin
+-odm/hw_odm/NXT-L29/ncfg/channel/au/COMMON.bin:odm/etc/NXT-L29/ncfg/channel/au/COMMON.bin
+-odm/hw_odm/NXT-L29/ncfg/mts/by/COMMON.bin:odm/etc/NXT-L29/ncfg/mts/by/COMMON.bin
+ system/emui/base/global/ons.bin:vendor/etc/ons/ons.bin
+ 
+ # Connectivity
+@@ -251,13 +186,7 @@ vendor/lib64/libpf_customize_hisi.so
+ vendor/lib64/libpf_oneimage_hisi.so
+ vendor/lib64/libpf_rotate_hisi.so
+ 
+-# DRM (Hardware)
+-vendor/bin/hw/android.hardware.drm@1.0-service.widevine
+-vendor/etc/init/android.hardware.drm@1.0-service.widevine.rc
+ 
+-# DRM (Widevine)
+-vendor/lib/libwvhidl.so
+-vendor/lib64/libwvhidl.so
+ 
+ # FM
+ vendor/lib/libfm_interface.so
+@@ -509,552 +438,10 @@ vendor/lib/egl/libGLES_mali.so
+ vendor/lib64/egl/libGLES_mali.so
+ 
+ # IMS
+--app/HwIms/HwIms.apk:priv-app/HwIms/HwIms.apk
+-app/HwIms/lib/arm64/libHME-Video.so:priv-app/HwIms/lib/arm64/libHME-Video.so
+-app/HwIms/lib/arm64/libVT80.so:priv-app/HwIms/lib/arm64/libVT80.so
+-app/HwIms/lib/arm64/libcryptotsc.so:priv-app/HwIms/lib/arm64/libcryptotsc.so
+-app/HwIms/lib/arm64/libhw_media.so:priv-app/HwIms/lib/arm64/libhw_media.so
+-app/HwIms/lib/arm64/libhw_sys.so:priv-app/HwIms/lib/arm64/libhw_sys.so
+-app/HwIms/lib/arm64/liblogin.so:priv-app/HwIms/lib/arm64/liblogin.so
+-app/HwIms/lib/arm64/libmvd_hme_vt.so:priv-app/HwIms/lib/arm64/libmvd_hme_vt.so
+-app/HwIms/lib/arm64/libsci.so:priv-app/HwIms/lib/arm64/libsci.so
+-app/HwIms/lib/arm64/libsci_ssconf.so:priv-app/HwIms/lib/arm64/libsci_ssconf.so
+-app/HwIms/lib/arm64/libsci_tls_default.so:priv-app/HwIms/lib/arm64/libsci_tls_default.so
+-app/HwIms/lib/arm64/libssltsc.so:priv-app/HwIms/lib/arm64/libssltsc.so
+-app/HwIms/lib/arm64/libtls_default.so:priv-app/HwIms/lib/arm64/libtls_default.so
+-app/HwIms/lib/arm64/libut.so:priv-app/HwIms/lib/arm64/libut.so
+-app/HwIms/lib/arm64/libvsc.so:priv-app/HwIms/lib/arm64/libvsc.so
+--framework/hwEmui.jar
+--framework/hwTelephony-common.jar
+--framework/hwframework.jar
+ vendor/bin/hivwserver
+ 
+-# Emcom
+-bin/emcomd
+-emui/base/emcom/carrierconfig/carrier_config_00101.xml
+-emui/base/emcom/carrierconfig/carrier_config_20201.xml
+-emui/base/emcom/carrierconfig/carrier_config_20205.xml
+-emui/base/emcom/carrierconfig/carrier_config_20209.xml
+-emui/base/emcom/carrierconfig/carrier_config_20210.xml
+-emui/base/emcom/carrierconfig/carrier_config_20214.xml
+-emui/base/emcom/carrierconfig/carrier_config_20402.xml
+-emui/base/emcom/carrierconfig/carrier_config_20404.xml
+-emui/base/emcom/carrierconfig/carrier_config_20408.xml
+-emui/base/emcom/carrierconfig/carrier_config_20412.xml
+-emui/base/emcom/carrierconfig/carrier_config_20416.xml
+-emui/base/emcom/carrierconfig/carrier_config_20420.xml
+-emui/base/emcom/carrierconfig/carrier_config_20469.xml
+-emui/base/emcom/carrierconfig/carrier_config_20601.xml
+-emui/base/emcom/carrierconfig/carrier_config_20605.xml
+-emui/base/emcom/carrierconfig/carrier_config_20610.xml
+-emui/base/emcom/carrierconfig/carrier_config_20801.xml
+-emui/base/emcom/carrierconfig/carrier_config_20802.xml
+-emui/base/emcom/carrierconfig/carrier_config_20809.xml
+-emui/base/emcom/carrierconfig/carrier_config_20810.xml
+-emui/base/emcom/carrierconfig/carrier_config_20811.xml
+-emui/base/emcom/carrierconfig/carrier_config_20813.xml
+-emui/base/emcom/carrierconfig/carrier_config_20815.xml
+-emui/base/emcom/carrierconfig/carrier_config_20820.xml
+-emui/base/emcom/carrierconfig/carrier_config_20823.xml
+-emui/base/emcom/carrierconfig/carrier_config_20825.xml
+-emui/base/emcom/carrierconfig/carrier_config_20826.xml
+-emui/base/emcom/carrierconfig/carrier_config_20827.xml
+-emui/base/emcom/carrierconfig/carrier_config_20888.xml
+-emui/base/emcom/carrierconfig/carrier_config_21401.xml
+-emui/base/emcom/carrierconfig/carrier_config_21402.xml
+-emui/base/emcom/carrierconfig/carrier_config_21403.xml
+-emui/base/emcom/carrierconfig/carrier_config_21404.xml
+-emui/base/emcom/carrierconfig/carrier_config_21405.xml
+-emui/base/emcom/carrierconfig/carrier_config_21406.xml
+-emui/base/emcom/carrierconfig/carrier_config_21407.xml
+-emui/base/emcom/carrierconfig/carrier_config_21416.xml
+-emui/base/emcom/carrierconfig/carrier_config_21418.xml
+-emui/base/emcom/carrierconfig/carrier_config_21419.xml
+-emui/base/emcom/carrierconfig/carrier_config_21421.xml
+-emui/base/emcom/carrierconfig/carrier_config_21425.xml
+-emui/base/emcom/carrierconfig/carrier_config_21432.xml
+-emui/base/emcom/carrierconfig/carrier_config_21601.xml
+-emui/base/emcom/carrierconfig/carrier_config_21603.xml
+-emui/base/emcom/carrierconfig/carrier_config_21630.xml
+-emui/base/emcom/carrierconfig/carrier_config_21670.xml
+-emui/base/emcom/carrierconfig/carrier_config_21901.xml
+-emui/base/emcom/carrierconfig/carrier_config_21910.xml
+-emui/base/emcom/carrierconfig/carrier_config_22001.xml
+-emui/base/emcom/carrierconfig/carrier_config_22004.xml
+-emui/base/emcom/carrierconfig/carrier_config_22005.xml
+-emui/base/emcom/carrierconfig/carrier_config_22201.xml
+-emui/base/emcom/carrierconfig/carrier_config_22210.xml
+-emui/base/emcom/carrierconfig/carrier_config_22288.xml
+-emui/base/emcom/carrierconfig/carrier_config_22299.xml
+-emui/base/emcom/carrierconfig/carrier_config_22601.xml
+-emui/base/emcom/carrierconfig/carrier_config_22603.xml
+-emui/base/emcom/carrierconfig/carrier_config_22605.xml
+-emui/base/emcom/carrierconfig/carrier_config_22606.xml
+-emui/base/emcom/carrierconfig/carrier_config_22610.xml
+-emui/base/emcom/carrierconfig/carrier_config_22615.xml
+-emui/base/emcom/carrierconfig/carrier_config_22801.xml
+-emui/base/emcom/carrierconfig/carrier_config_22802.xml
+-emui/base/emcom/carrierconfig/carrier_config_22803.xml
+-emui/base/emcom/carrierconfig/carrier_config_22853.xml
+-emui/base/emcom/carrierconfig/carrier_config_23001.xml
+-emui/base/emcom/carrierconfig/carrier_config_23002.xml
+-emui/base/emcom/carrierconfig/carrier_config_23003.xml
+-emui/base/emcom/carrierconfig/carrier_config_23101.xml
+-emui/base/emcom/carrierconfig/carrier_config_23102.xml
+-emui/base/emcom/carrierconfig/carrier_config_23103.xml
+-emui/base/emcom/carrierconfig/carrier_config_23106.xml
+-emui/base/emcom/carrierconfig/carrier_config_23201.xml
+-emui/base/emcom/carrierconfig/carrier_config_23203.xml
+-emui/base/emcom/carrierconfig/carrier_config_23205.xml
+-emui/base/emcom/carrierconfig/carrier_config_23207.xml
+-emui/base/emcom/carrierconfig/carrier_config_23210.xml
+-emui/base/emcom/carrierconfig/carrier_config_23214.xml
+-emui/base/emcom/carrierconfig/carrier_config_23408.xml
+-emui/base/emcom/carrierconfig/carrier_config_23410.xml
+-emui/base/emcom/carrierconfig/carrier_config_23415.xml
+-emui/base/emcom/carrierconfig/carrier_config_23419.xml
+-emui/base/emcom/carrierconfig/carrier_config_23420.xml
+-emui/base/emcom/carrierconfig/carrier_config_23428.xml
+-emui/base/emcom/carrierconfig/carrier_config_23430.xml
+-emui/base/emcom/carrierconfig/carrier_config_23431.xml
+-emui/base/emcom/carrierconfig/carrier_config_23432.xml
+-emui/base/emcom/carrierconfig/carrier_config_23433.xml
+-emui/base/emcom/carrierconfig/carrier_config_23434.xml
+-emui/base/emcom/carrierconfig/carrier_config_23438.xml
+-emui/base/emcom/carrierconfig/carrier_config_23439.xml
+-emui/base/emcom/carrierconfig/carrier_config_23450.xml
+-emui/base/emcom/carrierconfig/carrier_config_23455.xml
+-emui/base/emcom/carrierconfig/carrier_config_23457.xml
+-emui/base/emcom/carrierconfig/carrier_config_23458.xml
+-emui/base/emcom/carrierconfig/carrier_config_23476.xml
+-emui/base/emcom/carrierconfig/carrier_config_23486.xml
+-emui/base/emcom/carrierconfig/carrier_config_23494.xml
+-emui/base/emcom/carrierconfig/carrier_config_23594.xml
+-emui/base/emcom/carrierconfig/carrier_config_23801.xml
+-emui/base/emcom/carrierconfig/carrier_config_23802.xml
+-emui/base/emcom/carrierconfig/carrier_config_23806.xml
+-emui/base/emcom/carrierconfig/carrier_config_23820.xml
+-emui/base/emcom/carrierconfig/carrier_config_24001.xml
+-emui/base/emcom/carrierconfig/carrier_config_24002.xml
+-emui/base/emcom/carrierconfig/carrier_config_24007.xml
+-emui/base/emcom/carrierconfig/carrier_config_24008.xml
+-emui/base/emcom/carrierconfig/carrier_config_24201.xml
+-emui/base/emcom/carrierconfig/carrier_config_24202.xml
+-emui/base/emcom/carrierconfig/carrier_config_24208.xml
+-emui/base/emcom/carrierconfig/carrier_config_24214.xml
+-emui/base/emcom/carrierconfig/carrier_config_24405.xml
+-emui/base/emcom/carrierconfig/carrier_config_24412.xml
+-emui/base/emcom/carrierconfig/carrier_config_24413.xml
+-emui/base/emcom/carrierconfig/carrier_config_24491.xml
+-emui/base/emcom/carrierconfig/carrier_config_24601.xml
+-emui/base/emcom/carrierconfig/carrier_config_24701.xml
+-emui/base/emcom/carrierconfig/carrier_config_24702.xml
+-emui/base/emcom/carrierconfig/carrier_config_24705.xml
+-emui/base/emcom/carrierconfig/carrier_config_24801.xml
+-emui/base/emcom/carrierconfig/carrier_config_24802.xml
+-emui/base/emcom/carrierconfig/carrier_config_25001.xml
+-emui/base/emcom/carrierconfig/carrier_config_25002.xml
+-emui/base/emcom/carrierconfig/carrier_config_25020.xml
+-emui/base/emcom/carrierconfig/carrier_config_25050.xml
+-emui/base/emcom/carrierconfig/carrier_config_25099.xml
+-emui/base/emcom/carrierconfig/carrier_config_25701.xml
+-emui/base/emcom/carrierconfig/carrier_config_25704.xml
+-emui/base/emcom/carrierconfig/carrier_config_25901.xml
+-emui/base/emcom/carrierconfig/carrier_config_26001.xml
+-emui/base/emcom/carrierconfig/carrier_config_26002.xml
+-emui/base/emcom/carrierconfig/carrier_config_26003.xml
+-emui/base/emcom/carrierconfig/carrier_config_26006.xml
+-emui/base/emcom/carrierconfig/carrier_config_26098.xml
+-emui/base/emcom/carrierconfig/carrier_config_26201.xml
+-emui/base/emcom/carrierconfig/carrier_config_26202.xml
+-emui/base/emcom/carrierconfig/carrier_config_26203.xml
+-emui/base/emcom/carrierconfig/carrier_config_26207.xml
+-emui/base/emcom/carrierconfig/carrier_config_26208.xml
+-emui/base/emcom/carrierconfig/carrier_config_26209.xml
+-emui/base/emcom/carrierconfig/carrier_config_26211.xml
+-emui/base/emcom/carrierconfig/carrier_config_26801.xml
+-emui/base/emcom/carrierconfig/carrier_config_26803.xml
+-emui/base/emcom/carrierconfig/carrier_config_26806.xml
+-emui/base/emcom/carrierconfig/carrier_config_26889.xml
+-emui/base/emcom/carrierconfig/carrier_config_27099.xml
+-emui/base/emcom/carrierconfig/carrier_config_27201.xml
+-emui/base/emcom/carrierconfig/carrier_config_27203.xml
+-emui/base/emcom/carrierconfig/carrier_config_27205.xml
+-emui/base/emcom/carrierconfig/carrier_config_27411.xml
+-emui/base/emcom/carrierconfig/carrier_config_27601.xml
+-emui/base/emcom/carrierconfig/carrier_config_27602.xml
+-emui/base/emcom/carrierconfig/carrier_config_27801.xml
+-emui/base/emcom/carrierconfig/carrier_config_28010.xml
+-emui/base/emcom/carrierconfig/carrier_config_28201.xml
+-emui/base/emcom/carrierconfig/carrier_config_28202.xml
+-emui/base/emcom/carrierconfig/carrier_config_28204.xml
+-emui/base/emcom/carrierconfig/carrier_config_28205.xml
+-emui/base/emcom/carrierconfig/carrier_config_28310.xml
+-emui/base/emcom/carrierconfig/carrier_config_28403.xml
+-emui/base/emcom/carrierconfig/carrier_config_28405.xml
+-emui/base/emcom/carrierconfig/carrier_config_28601.xml
+-emui/base/emcom/carrierconfig/carrier_config_28602.xml
+-emui/base/emcom/carrierconfig/carrier_config_28603.xml
+-emui/base/emcom/carrierconfig/carrier_config_29340.xml
+-emui/base/emcom/carrierconfig/carrier_config_29341.xml
+-emui/base/emcom/carrierconfig/carrier_config_29370.xml
+-emui/base/emcom/carrierconfig/carrier_config_29401.xml
+-emui/base/emcom/carrierconfig/carrier_config_29701.xml
+-emui/base/emcom/carrierconfig/carrier_config_29702.xml
+-emui/base/emcom/carrierconfig/carrier_config_302220.xml
+-emui/base/emcom/carrierconfig/carrier_config_302221.xml
+-emui/base/emcom/carrierconfig/carrier_config_302320.xml
+-emui/base/emcom/carrierconfig/carrier_config_302370.xml
+-emui/base/emcom/carrierconfig/carrier_config_302490.xml
+-emui/base/emcom/carrierconfig/carrier_config_302500.xml
+-emui/base/emcom/carrierconfig/carrier_config_302510.xml
+-emui/base/emcom/carrierconfig/carrier_config_302520.xml
+-emui/base/emcom/carrierconfig/carrier_config_302610.xml
+-emui/base/emcom/carrierconfig/carrier_config_302630.xml
+-emui/base/emcom/carrierconfig/carrier_config_302640.xml
+-emui/base/emcom/carrierconfig/carrier_config_302720.xml
+-emui/base/emcom/carrierconfig/carrier_config_302780.xml
+-emui/base/emcom/carrierconfig/carrier_config_310030.xml
+-emui/base/emcom/carrierconfig/carrier_config_310070.xml
+-emui/base/emcom/carrierconfig/carrier_config_310090.xml
+-emui/base/emcom/carrierconfig/carrier_config_310150.xml
+-emui/base/emcom/carrierconfig/carrier_config_310160.xml
+-emui/base/emcom/carrierconfig/carrier_config_310170.xml
+-emui/base/emcom/carrierconfig/carrier_config_310180.xml
+-emui/base/emcom/carrierconfig/carrier_config_310200.xml
+-emui/base/emcom/carrierconfig/carrier_config_310210.xml
+-emui/base/emcom/carrierconfig/carrier_config_310220.xml
+-emui/base/emcom/carrierconfig/carrier_config_310230.xml
+-emui/base/emcom/carrierconfig/carrier_config_310240.xml
+-emui/base/emcom/carrierconfig/carrier_config_310250.xml
+-emui/base/emcom/carrierconfig/carrier_config_310260.xml
+-emui/base/emcom/carrierconfig/carrier_config_310270.xml
+-emui/base/emcom/carrierconfig/carrier_config_310280.xml
+-emui/base/emcom/carrierconfig/carrier_config_310300.xml
+-emui/base/emcom/carrierconfig/carrier_config_310310.xml
+-emui/base/emcom/carrierconfig/carrier_config_310380.xml
+-emui/base/emcom/carrierconfig/carrier_config_310410.xml
+-emui/base/emcom/carrierconfig/carrier_config_310450.xml
+-emui/base/emcom/carrierconfig/carrier_config_310490.xml
+-emui/base/emcom/carrierconfig/carrier_config_310530.xml
+-emui/base/emcom/carrierconfig/carrier_config_310560.xml
+-emui/base/emcom/carrierconfig/carrier_config_310580.xml
+-emui/base/emcom/carrierconfig/carrier_config_310590.xml
+-emui/base/emcom/carrierconfig/carrier_config_310640.xml
+-emui/base/emcom/carrierconfig/carrier_config_310660.xml
+-emui/base/emcom/carrierconfig/carrier_config_310680.xml
+-emui/base/emcom/carrierconfig/carrier_config_310800.xml
+-emui/base/emcom/carrierconfig/carrier_config_310950.xml
+-emui/base/emcom/carrierconfig/carrier_config_310980.xml
+-emui/base/emcom/carrierconfig/carrier_config_311080.xml
+-emui/base/emcom/carrierconfig/carrier_config_311180.xml
+-emui/base/emcom/carrierconfig/carrier_config_312480.xml
+-emui/base/emcom/carrierconfig/carrier_config_334020.xml
+-emui/base/emcom/carrierconfig/carrier_config_334030.xml
+-emui/base/emcom/carrierconfig/carrier_config_33403.xml
+-emui/base/emcom/carrierconfig/carrier_config_334050.xml
+-emui/base/emcom/carrierconfig/carrier_config_33405.xml
+-emui/base/emcom/carrierconfig/carrier_config_334090.xml
+-emui/base/emcom/carrierconfig/carrier_config_334140.xml
+-emui/base/emcom/carrierconfig/carrier_config_33420.xml
+-emui/base/emcom/carrierconfig/carrier_config_33450.xml
+-emui/base/emcom/carrierconfig/carrier_config_33490.xml
+-emui/base/emcom/carrierconfig/carrier_config_34001.xml
+-emui/base/emcom/carrierconfig/carrier_config_37001.xml
+-emui/base/emcom/carrierconfig/carrier_config_40107.xml
+-emui/base/emcom/carrierconfig/carrier_config_40177.xml
+-emui/base/emcom/carrierconfig/carrier_config_40401.xml
+-emui/base/emcom/carrierconfig/carrier_config_40402.xml
+-emui/base/emcom/carrierconfig/carrier_config_404030.xml
+-emui/base/emcom/carrierconfig/carrier_config_40403.xml
+-emui/base/emcom/carrierconfig/carrier_config_40404.xml
+-emui/base/emcom/carrierconfig/carrier_config_40405.xml
+-emui/base/emcom/carrierconfig/carrier_config_40407.xml
+-emui/base/emcom/carrierconfig/carrier_config_40410.xml
+-emui/base/emcom/carrierconfig/carrier_config_40411.xml
+-emui/base/emcom/carrierconfig/carrier_config_40412.xml
+-emui/base/emcom/carrierconfig/carrier_config_40413.xml
+-emui/base/emcom/carrierconfig/carrier_config_40414.xml
+-emui/base/emcom/carrierconfig/carrier_config_40415.xml
+-emui/base/emcom/carrierconfig/carrier_config_40416.xml
+-emui/base/emcom/carrierconfig/carrier_config_40419.xml
+-emui/base/emcom/carrierconfig/carrier_config_40420.xml
+-emui/base/emcom/carrierconfig/carrier_config_40422.xml
+-emui/base/emcom/carrierconfig/carrier_config_40424.xml
+-emui/base/emcom/carrierconfig/carrier_config_40427.xml
+-emui/base/emcom/carrierconfig/carrier_config_40430.xml
+-emui/base/emcom/carrierconfig/carrier_config_40431.xml
+-emui/base/emcom/carrierconfig/carrier_config_40440.xml
+-emui/base/emcom/carrierconfig/carrier_config_40443.xml
+-emui/base/emcom/carrierconfig/carrier_config_40444.xml
+-emui/base/emcom/carrierconfig/carrier_config_40445.xml
+-emui/base/emcom/carrierconfig/carrier_config_40446.xml
+-emui/base/emcom/carrierconfig/carrier_config_40449.xml
+-emui/base/emcom/carrierconfig/carrier_config_40456.xml
+-emui/base/emcom/carrierconfig/carrier_config_40460.xml
+-emui/base/emcom/carrierconfig/carrier_config_40470.xml
+-emui/base/emcom/carrierconfig/carrier_config_40478.xml
+-emui/base/emcom/carrierconfig/carrier_config_40482.xml
+-emui/base/emcom/carrierconfig/carrier_config_40484.xml
+-emui/base/emcom/carrierconfig/carrier_config_40486.xml
+-emui/base/emcom/carrierconfig/carrier_config_40487.xml
+-emui/base/emcom/carrierconfig/carrier_config_40488.xml
+-emui/base/emcom/carrierconfig/carrier_config_40489.xml
+-emui/base/emcom/carrierconfig/carrier_config_40490.xml
+-emui/base/emcom/carrierconfig/carrier_config_40492.xml
+-emui/base/emcom/carrierconfig/carrier_config_40493.xml
+-emui/base/emcom/carrierconfig/carrier_config_40494.xml
+-emui/base/emcom/carrierconfig/carrier_config_40495.xml
+-emui/base/emcom/carrierconfig/carrier_config_40496.xml
+-emui/base/emcom/carrierconfig/carrier_config_40497.xml
+-emui/base/emcom/carrierconfig/carrier_config_40498.xml
+-emui/base/emcom/carrierconfig/carrier_config_40551.xml
+-emui/base/emcom/carrierconfig/carrier_config_40552.xml
+-emui/base/emcom/carrierconfig/carrier_config_40553.xml
+-emui/base/emcom/carrierconfig/carrier_config_40554.xml
+-emui/base/emcom/carrierconfig/carrier_config_40555.xml
+-emui/base/emcom/carrierconfig/carrier_config_40556.xml
+-emui/base/emcom/carrierconfig/carrier_config_40566.xml
+-emui/base/emcom/carrierconfig/carrier_config_40567.xml
+-emui/base/emcom/carrierconfig/carrier_config_40570.xml
+-emui/base/emcom/carrierconfig/carrier_config_405750.xml
+-emui/base/emcom/carrierconfig/carrier_config_405751.xml
+-emui/base/emcom/carrierconfig/carrier_config_405752.xml
+-emui/base/emcom/carrierconfig/carrier_config_405753.xml
+-emui/base/emcom/carrierconfig/carrier_config_405754.xml
+-emui/base/emcom/carrierconfig/carrier_config_405755.xml
+-emui/base/emcom/carrierconfig/carrier_config_405756.xml
+-emui/base/emcom/carrierconfig/carrier_config_405799.xml
+-emui/base/emcom/carrierconfig/carrier_config_405840.xml
+-emui/base/emcom/carrierconfig/carrier_config_405845.xml
+-emui/base/emcom/carrierconfig/carrier_config_405846.xml
+-emui/base/emcom/carrierconfig/carrier_config_405848.xml
+-emui/base/emcom/carrierconfig/carrier_config_405849.xml
+-emui/base/emcom/carrierconfig/carrier_config_405850.xml
+-emui/base/emcom/carrierconfig/carrier_config_405852.xml
+-emui/base/emcom/carrierconfig/carrier_config_405853.xml
+-emui/base/emcom/carrierconfig/carrier_config_405854.xml
+-emui/base/emcom/carrierconfig/carrier_config_405855.xml
+-emui/base/emcom/carrierconfig/carrier_config_405856.xml
+-emui/base/emcom/carrierconfig/carrier_config_405857.xml
+-emui/base/emcom/carrierconfig/carrier_config_405858.xml
+-emui/base/emcom/carrierconfig/carrier_config_405859.xml
+-emui/base/emcom/carrierconfig/carrier_config_405860.xml
+-emui/base/emcom/carrierconfig/carrier_config_405861.xml
+-emui/base/emcom/carrierconfig/carrier_config_405862.xml
+-emui/base/emcom/carrierconfig/carrier_config_405863.xml
+-emui/base/emcom/carrierconfig/carrier_config_405864.xml
+-emui/base/emcom/carrierconfig/carrier_config_405865.xml
+-emui/base/emcom/carrierconfig/carrier_config_405866.xml
+-emui/base/emcom/carrierconfig/carrier_config_405867.xml
+-emui/base/emcom/carrierconfig/carrier_config_405868.xml
+-emui/base/emcom/carrierconfig/carrier_config_405869.xml
+-emui/base/emcom/carrierconfig/carrier_config_405870.xml
+-emui/base/emcom/carrierconfig/carrier_config_405871.xml
+-emui/base/emcom/carrierconfig/carrier_config_405872.xml
+-emui/base/emcom/carrierconfig/carrier_config_405873.xml
+-emui/base/emcom/carrierconfig/carrier_config_405874.xml
+-emui/base/emcom/carrierconfig/carrier_config_41301.xml
+-emui/base/emcom/carrierconfig/carrier_config_41302.xml
+-emui/base/emcom/carrierconfig/carrier_config_41401.xml
+-emui/base/emcom/carrierconfig/carrier_config_41403.xml
+-emui/base/emcom/carrierconfig/carrier_config_41404.xml
+-emui/base/emcom/carrierconfig/carrier_config_41405.xml
+-emui/base/emcom/carrierconfig/carrier_config_41406.xml
+-emui/base/emcom/carrierconfig/carrier_config_41409.xml
+-emui/base/emcom/carrierconfig/carrier_config_41420.xml
+-emui/base/emcom/carrierconfig/carrier_config_41603.xml
+-emui/base/emcom/carrierconfig/carrier_config_41866.xml
+-emui/base/emcom/carrierconfig/carrier_config_41902.xml
+-emui/base/emcom/carrierconfig/carrier_config_41903.xml
+-emui/base/emcom/carrierconfig/carrier_config_41904.xml
+-emui/base/emcom/carrierconfig/carrier_config_42001.xml
+-emui/base/emcom/carrierconfig/carrier_config_42003.xml
+-emui/base/emcom/carrierconfig/carrier_config_42004.xml
+-emui/base/emcom/carrierconfig/carrier_config_42202.xml
+-emui/base/emcom/carrierconfig/carrier_config_42402.xml
+-emui/base/emcom/carrierconfig/carrier_config_42403.xml
+-emui/base/emcom/carrierconfig/carrier_config_42501.xml
+-emui/base/emcom/carrierconfig/carrier_config_42502.xml
+-emui/base/emcom/carrierconfig/carrier_config_42503.xml
+-emui/base/emcom/carrierconfig/carrier_config_42507.xml
+-emui/base/emcom/carrierconfig/carrier_config_42510.xml
+-emui/base/emcom/carrierconfig/carrier_config_42601.xml
+-emui/base/emcom/carrierconfig/carrier_config_42602.xml
+-emui/base/emcom/carrierconfig/carrier_config_42604.xml
+-emui/base/emcom/carrierconfig/carrier_config_42701.xml
+-emui/base/emcom/carrierconfig/carrier_config_42706.xml
+-emui/base/emcom/carrierconfig/carrier_config_42888.xml
+-emui/base/emcom/carrierconfig/carrier_config_42889.xml
+-emui/base/emcom/carrierconfig/carrier_config_43211.xml
+-emui/base/emcom/carrierconfig/carrier_config_43235.xml
+-emui/base/emcom/carrierconfig/carrier_config_44010.xml
+-emui/base/emcom/carrierconfig/carrier_config_44020.xml
+-emui/base/emcom/carrierconfig/carrier_config_44051.xml
+-emui/base/emcom/carrierconfig/carrier_config_45005.xml
+-emui/base/emcom/carrierconfig/carrier_config_45006.xml
+-emui/base/emcom/carrierconfig/carrier_config_45008.xml
+-emui/base/emcom/carrierconfig/carrier_config_45400.xml
+-emui/base/emcom/carrierconfig/carrier_config_45402.xml
+-emui/base/emcom/carrierconfig/carrier_config_45403.xml
+-emui/base/emcom/carrierconfig/carrier_config_45404.xml
+-emui/base/emcom/carrierconfig/carrier_config_45405.xml
+-emui/base/emcom/carrierconfig/carrier_config_45406.xml
+-emui/base/emcom/carrierconfig/carrier_config_45407.xml
+-emui/base/emcom/carrierconfig/carrier_config_45410.xml
+-emui/base/emcom/carrierconfig/carrier_config_45412.xml
+-emui/base/emcom/carrierconfig/carrier_config_45413.xml
+-emui/base/emcom/carrierconfig/carrier_config_45414.xml
+-emui/base/emcom/carrierconfig/carrier_config_45415.xml
+-emui/base/emcom/carrierconfig/carrier_config_45416.xml
+-emui/base/emcom/carrierconfig/carrier_config_45417.xml
+-emui/base/emcom/carrierconfig/carrier_config_45418.xml
+-emui/base/emcom/carrierconfig/carrier_config_45419.xml
+-emui/base/emcom/carrierconfig/carrier_config_45424.xml
+-emui/base/emcom/carrierconfig/carrier_config_45429.xml
+-emui/base/emcom/carrierconfig/carrier_config_45431.xml
+-emui/base/emcom/carrierconfig/carrier_config_45501.xml
+-emui/base/emcom/carrierconfig/carrier_config_45504.xml
+-emui/base/emcom/carrierconfig/carrier_config_45606.xml
+-emui/base/emcom/carrierconfig/carrier_config_45611.xml
+-emui/base/emcom/carrierconfig/carrier_config_45701.xml
+-emui/base/emcom/carrierconfig/carrier_config_46000.xml
+-emui/base/emcom/carrierconfig/carrier_config_46002.xml
+-emui/base/emcom/carrierconfig/carrier_config_46003.xml
+-emui/base/emcom/carrierconfig/carrier_config_46004.xml
+-emui/base/emcom/carrierconfig/carrier_config_46007.xml
+-emui/base/emcom/carrierconfig/carrier_config_46008.xml
+-emui/base/emcom/carrierconfig/carrier_config_46012.xml
+-emui/base/emcom/carrierconfig/carrier_config_46055.xml
+-emui/base/emcom/carrierconfig/carrier_config_46060.xml
+-emui/base/emcom/carrierconfig/carrier_config_46070.xml
+-emui/base/emcom/carrierconfig/carrier_config_46080.xml
+-emui/base/emcom/carrierconfig/carrier_config_46099.xml
+-emui/base/emcom/carrierconfig/carrier_config_46601.xml
+-emui/base/emcom/carrierconfig/carrier_config_46605.xml
+-emui/base/emcom/carrierconfig/carrier_config_46689.xml
+-emui/base/emcom/carrierconfig/carrier_config_46692.xml
+-emui/base/emcom/carrierconfig/carrier_config_46697.xml
+-emui/base/emcom/carrierconfig/carrier_config_47001.xml
+-emui/base/emcom/carrierconfig/carrier_config_47002.xml
+-emui/base/emcom/carrierconfig/carrier_config_47202.xml
+-emui/base/emcom/carrierconfig/carrier_config_50210.xml
+-emui/base/emcom/carrierconfig/carrier_config_50213.xml
+-emui/base/emcom/carrierconfig/carrier_config_502152.xml
+-emui/base/emcom/carrierconfig/carrier_config_502153.xml
+-emui/base/emcom/carrierconfig/carrier_config_50216.xml
+-emui/base/emcom/carrierconfig/carrier_config_50218.xml
+-emui/base/emcom/carrierconfig/carrier_config_50219.xml
+-emui/base/emcom/carrierconfig/carrier_config_50501.xml
+-emui/base/emcom/carrierconfig/carrier_config_50502.xml
+-emui/base/emcom/carrierconfig/carrier_config_50503.xml
+-emui/base/emcom/carrierconfig/carrier_config_50506.xml
+-emui/base/emcom/carrierconfig/carrier_config_50514.xml
+-emui/base/emcom/carrierconfig/carrier_config_51009.xml
+-emui/base/emcom/carrierconfig/carrier_config_51028.xml
+-emui/base/emcom/carrierconfig/carrier_config_51502.xml
+-emui/base/emcom/carrierconfig/carrier_config_51503.xml
+-emui/base/emcom/carrierconfig/carrier_config_52000.xml
+-emui/base/emcom/carrierconfig/carrier_config_52003.xml
+-emui/base/emcom/carrierconfig/carrier_config_52004.xml
+-emui/base/emcom/carrierconfig/carrier_config_52005.xml
+-emui/base/emcom/carrierconfig/carrier_config_52501.xml
+-emui/base/emcom/carrierconfig/carrier_config_52503.xml
+-emui/base/emcom/carrierconfig/carrier_config_52505.xml
+-emui/base/emcom/carrierconfig/carrier_config_52510.xml
+-emui/base/emcom/carrierconfig/carrier_config_53001.xml
+-emui/base/emcom/carrierconfig/carrier_config_53005.xml
+-emui/base/emcom/carrierconfig/carrier_config_53024.xml
+-emui/base/emcom/carrierconfig/carrier_config_60203.xml
+-emui/base/emcom/carrierconfig/carrier_config_60204.xml
+-emui/base/emcom/carrierconfig/carrier_config_60301.xml
+-emui/base/emcom/carrierconfig/carrier_config_60402.xml
+-emui/base/emcom/carrierconfig/carrier_config_61906.xml
+-emui/base/emcom/carrierconfig/carrier_config_62001.xml
+-emui/base/emcom/carrierconfig/carrier_config_62140.xml
+-emui/base/emcom/carrierconfig/carrier_config_63102.xml
+-emui/base/emcom/carrierconfig/carrier_config_63902.xml
+-emui/base/emcom/carrierconfig/carrier_config_64505.xml
+-emui/base/emcom/carrierconfig/carrier_config_64901.xml
+-emui/base/emcom/carrierconfig/carrier_config_65302.xml
+-emui/base/emcom/carrierconfig/carrier_config_65501.xml
+-emui/base/emcom/carrierconfig/carrier_config_65502.xml
+-emui/base/emcom/carrierconfig/carrier_config_65507.xml
+-emui/base/emcom/carrierconfig/carrier_config_65510.xml
+-emui/base/emcom/carrierconfig/carrier_config_70267.xml
+-emui/base/emcom/carrierconfig/carrier_config_70401.xml
+-emui/base/emcom/carrierconfig/carrier_config_704020.xml
+-emui/base/emcom/carrierconfig/carrier_config_70402.xml
+-emui/base/emcom/carrierconfig/carrier_config_70601.xml
+-emui/base/emcom/carrierconfig/carrier_config_708001.xml
+-emui/base/emcom/carrierconfig/carrier_config_71021.xml
+-emui/base/emcom/carrierconfig/carrier_config_71073.xml
+-emui/base/emcom/carrierconfig/carrier_config_71201.xml
+-emui/base/emcom/carrierconfig/carrier_config_71202.xml
+-emui/base/emcom/carrierconfig/carrier_config_71203.xml
+-emui/base/emcom/carrierconfig/carrier_config_714010.xml
+-emui/base/emcom/carrierconfig/carrier_config_71401.xml
+-emui/base/emcom/carrierconfig/carrier_config_714020.xml
+-emui/base/emcom/carrierconfig/carrier_config_71402.xml
+-emui/base/emcom/carrierconfig/carrier_config_71403.xml
+-emui/base/emcom/carrierconfig/carrier_config_71404.xml
+-emui/base/emcom/carrierconfig/carrier_config_71606.xml
+-emui/base/emcom/carrierconfig/carrier_config_71610.xml
+-emui/base/emcom/carrierconfig/carrier_config_71615.xml
+-emui/base/emcom/carrierconfig/carrier_config_71617.xml
+-emui/base/emcom/carrierconfig/carrier_config_72207.xml
+-emui/base/emcom/carrierconfig/carrier_config_722310.xml
+-emui/base/emcom/carrierconfig/carrier_config_72234.xml
+-emui/base/emcom/carrierconfig/carrier_config_72402.xml
+-emui/base/emcom/carrierconfig/carrier_config_72403.xml
+-emui/base/emcom/carrierconfig/carrier_config_72404.xml
+-emui/base/emcom/carrierconfig/carrier_config_72405.xml
+-emui/base/emcom/carrierconfig/carrier_config_72406.xml
+-emui/base/emcom/carrierconfig/carrier_config_72410.xml
+-emui/base/emcom/carrierconfig/carrier_config_72411.xml
+-emui/base/emcom/carrierconfig/carrier_config_72415.xml
+-emui/base/emcom/carrierconfig/carrier_config_72416.xml
+-emui/base/emcom/carrierconfig/carrier_config_72417.xml
+-emui/base/emcom/carrierconfig/carrier_config_72423.xml
+-emui/base/emcom/carrierconfig/carrier_config_72424.xml
+-emui/base/emcom/carrierconfig/carrier_config_72431.xml
+-emui/base/emcom/carrierconfig/carrier_config_72432.xml
+-emui/base/emcom/carrierconfig/carrier_config_72433.xml
+-emui/base/emcom/carrierconfig/carrier_config_72434.xml
+-emui/base/emcom/carrierconfig/carrier_config_72439.xml
+-emui/base/emcom/carrierconfig/carrier_config_72454.xml
+-emui/base/emcom/carrierconfig/carrier_config_73001.xml
+-emui/base/emcom/carrierconfig/carrier_config_73002.xml
+-emui/base/emcom/carrierconfig/carrier_config_73003.xml
+-emui/base/emcom/carrierconfig/carrier_config_73004.xml
+-emui/base/emcom/carrierconfig/carrier_config_73009.xml
+-emui/base/emcom/carrierconfig/carrier_config_73010.xml
+-emui/base/emcom/carrierconfig/carrier_config_732101.xml
+-emui/base/emcom/carrierconfig/carrier_config_732103.xml
+-emui/base/emcom/carrierconfig/carrier_config_732111.xml
+-emui/base/emcom/carrierconfig/carrier_config_732123.xml
+-emui/base/emcom/carrierconfig/carrier_config_73602.xml
+-emui/base/emcom/carrierconfig/carrier_config_73603.xml
+-emui/base/emcom/carrierconfig/carrier_config_74000.xml
+-emui/base/emcom/carrierconfig/carrier_config_74405.xml
+-emui/base/emcom/carrierconfig/carrier_config_74807.xml
+-emui/base/emcom/carrierconfig/version.txt
+-emui/base/emcom/emcomctr/emcom.xml
+-emui/base/emcom/emcomctr/smartcare.xml
+-emui/base/emcom/emcomctr/version.txt
+-emui/base/emcom/emcomctr/xengine.xml
+-emui/base/emcom/noncell/bt_interop.xml
+-emui/base/emcom/noncell/device_guide.json
+-emui/base/emcom/noncell/version.txt
+-lib64/libc_secshared.so
+-lib64/libemcomutil.so
+-lib64/libhuaweicust.so
+-lib64/libsmartcare.so
+-lib64/libsmartcareSDK.so
+-lib64/libxengine.so
+ vendor/lib/libhivwservice.so
+ vendor/lib64/libhivwservice.so
+-
+ # IKED
+ vendor/bin/iked
+ vendor/etc/ikedconfig/default.conf
+@@ -1091,7 +478,6 @@ vendor/etc/topazhp.cfg
+ vendor/etc/vdec_atlas.cfg
+ 
+ # Performance
+-lib64/libiawareperf_client.so
+ vendor/bin/irqbalance
+ vendor/lib/libiawareperf_client.so
+ vendor/lib/libiawareperf_server.so
+@@ -1105,8 +491,6 @@ vendor/lib64/libperfhub.so
+ vendor/lib64/libperfhub_service.so
+ 
+ # Performance (Hardware)
+-lib64/libiawareperf_client.so
+-lib64/vendor.huawei.hardware.iawareperf@1.0.so
+ vendor/lib/hw/vendor.huawei.hardware.perfgenius@1.0-impl.so
+ vendor/lib/vendor.huawei.hardware.iawareperf@1.0.so
+ vendor/lib/vendor.huawei.hardware.perfgenius@1.0.so
+@@ -1161,8 +545,6 @@ vendor/etc/cfg_bkl_lx9_hisi.ini
+ vendor/etc/cfg_chicago_hisi.ini
+ 
+ # TEE
+-system/lib/libtuidaemon.so:vendor/lib/libtuidaemon.so
+-system/lib64/libtuidaemon.so:vendor/lib64/libtuidaemon.so
+ vendor/etc/DroidSansFallbackTui.ttf
+ vendor/lib/libstorekeybox.so
+ vendor/lib/libteec.so
+@@ -1179,7 +561,6 @@ vendor/lib64/vendor.huawei.hardware.libteec@1.0.so
+ vendor/lib64/vendor.huawei.hardware.teecdaemon@1.0.so
+ 
+ # TEE (Daemon)
+-bin/system_teecd:vendor/bin/system_teecd
+ vendor/bin/teecd
+ 
+ # TEE (Sec)
+@@ -1201,8 +582,7 @@ vendor/bin/syna_109A0_ta.sec
+ vendor/bin/syna_155A_ta.sec
+ 
+ # TEE (Configs) - from PRA-LX1-user 8.0.0 HUAWEIPRA-LX1 402(C432) release-keys
+-vendor/etc/native_packages.xml:vendor/etc/native_packages.bin|e9a05a062118d926e26ebdfad94e4cfca4e1fa46
+-etc/native_packages.xml:etc/native_packages.bin|f5bcd86064f9035406533e64a8b9bb39f5184614
++vendor/etc/native_packages.xml:vendor/etc/native_packages.bin
+ 
+ # Storage
+ vendor/bin/hwemerffu
+@@ -1242,7 +622,7 @@ vendor/lib64/libBootloaderOeminfo.so
+ vendor/lib64/liboeminfo.so
+ 
+ # Oeminfo (ramdisk) - from NXT 8.0.0 OPR6.170623.010
+-vendor/bin/oeminfo_nvm_server|7757d31ffcb498bccabec2f3aba1f7bfd9f1efbd
++vendor/bin/oeminfo_nvm_server
+ 
+ # RIL (ISP)
+ vendor/bin/ispcoresight
+@@ -1347,7 +727,6 @@ vendor/lib/lib_mmi_interface.so
+ vendor/lib/lib_softap_hw.so
+ vendor/lib/libalDU_Utility.so
+ vendor/lib/libc_secshared.so
+-vendor/lib/libchrlog.so
+ vendor/lib/libhiOTPCalib.so
+ vendor/lib/libhi_blas.so
+ vendor/lib/libhi_clcommon.so
+@@ -1360,8 +739,6 @@ vendor/lib/libhisihdcp_user.so
+ vendor/lib/libhpf.so
+ vendor/lib/libhpf_cl.so
+ vendor/lib/libhuaweicust.so
+-vendor/lib/libhwlog.so
+-vendor/lib/libimonitor.so
+ vendor/lib/libispenhnc.so
+ vendor/lib/libjtag_wdt_ctrl.so
+ vendor/lib/libscanner.so
+@@ -1380,7 +757,6 @@ vendor/lib64/lib_softap_hw.so
+ vendor/lib64/lib_softap_hw.so
+ vendor/lib64/libalDU_Utility.so
+ vendor/lib64/libc_secshared.so
+-vendor/lib64/libchrlog.so
+ vendor/lib64/libcommunication_api.so
+ vendor/lib64/libhiOTPCalib.so
+ vendor/lib64/libhi_blas.so
+@@ -1396,8 +772,6 @@ vendor/lib64/libhpf.so
+ vendor/lib64/libhpf_cl.so
+ vendor/lib64/libhuaweicust.so
+ vendor/lib64/libhwcdmaatparser.so
+-vendor/lib64/libhwlog.so
+-vendor/lib64/libimonitor.so
+ vendor/lib64/libipcom.so
+ vendor/lib64/libispenhnc.so
+ vendor/lib64/libjtag_wdt_ctrl.so
+diff --git a/rootdir/etc/fstab.hi3650 b/rootdir/etc/fstab.hi3650
+index 7925910..d358eb5 100644
+--- a/rootdir/etc/fstab.hi3650
++++ b/rootdir/etc/fstab.hi3650
+@@ -2,13 +2,14 @@
+ #<src>                                                  <mnt_point>         <type>    <mnt_flags and options>                       <fs_mgr_flags>
+ # The filesystem that contains the filesystem checker binary (typically /system) cannot
+ # specify MF_CHECK, and must come before any filesystems that do specify MF_CHECK
+-/dev/block/platform/hi_mci.0/by-name/system             /system       ext4    ro    wait,first_stage_mount
+-/dev/block/platform/hi_mci.0/by-name/vendor             /vendor       ext4    ro    wait,first_stage_mount
+-/dev/block/platform/hi_mci.0/by-name/odm                /odm          ext4    ro    wait,first_stage_mount
++system                                                  /system       ext4    ro,barrier=1,discard    wait,logical,first_stage_mount
++vendor                                                  /vendor       ext4    ro,barrier=1,discard    wait,logical,first_stage_mount
++odm                                                     /odm          ext4    ro,barrier=1,discard    wait,logical,first_stage_mount
+ /dev/block/platform/hi_mci.0/by-name/splash2            /splash2      ext4    rw,nosuid,nodev,noatime,data=ordered,context=u:object_r:splashtwo_file:s0 wait,check
+ /dev/block/platform/hi_mci.0/by-name/userdata           /data         ext4    rw,nosuid,nodev,noatime,user_xattr,acl,barrier=1,data=ordered,noauto_da_alloc,mblk_io_submit,discard latemount,wait
+ /dev/block/platform/hi_mci.0/by-name/cache              /cache        ext4    rw,nosuid,nodev,noatime,data=ordered wait,check
+ /dev/block/platform/hi_mci.0/by-name/misc               /misc         emmc    defaults        defaults
++/dev/block/platform/hi_mci.0/by-name/preavs             /metadata     ext4    noatime,nosuid,nodev,noauto_da_alloc,discard,journal_checksum,data=ordered,errors=panic wait,first_stage_mount,formattable,check
+ /dev/block/platform/hi_mci.0/by-name/secure_storage     /sec_storage  ext4    rw,nosuid,nodev,noatime,discard,auto_da_alloc,mblk_io_submit,data=journal,context=u:object_r:teecd_data_file:s0 wait,nofail
+ 
+ /devices/hi_mci.1/mmc_host/mmc1/*                       auto                auto      defaults                                      voldmanaged=sdcard:auto,noemulatedsd
+@@ -26,4 +27,4 @@
+ 
+ /dev/block/platform/hi_mci.0/by-name/oeminfo             /oeminfo       emmc    defaults        first_stage_mount
+ 
+-/dev/block/zram0             none         swap    defaults     zramsize=50%,max_comp_streams=8,zram_backingdev_size=512M
++/dev/block/zram0             none         swap    defaults     zramsize=8589934592,max_comp_streams=8
+diff --git a/rootdir/etc/init.hi3650.rc b/rootdir/etc/init.hi3650.rc
+index a94584d..e440e4e 100644
+--- a/rootdir/etc/init.hi3650.rc
++++ b/rootdir/etc/init.hi3650.rc
+@@ -894,29 +894,12 @@ service datarply /vendor/bin/data_replay
+ on property:service.bootanim.exit=1
+     write /proc/balong/stats/boot_time 1
+ 
+-on property:ro.boot.ddrsize=2
++on property:sys.boot_completed=1
+     write /proc/sys/vm/page-cluster 0
++    write /proc/sys/vm/swappiness 100
+     write /sys/block/zram0/max_comp_streams 8
+     write /sys/block/zram0/comp_algorithm lz4
+-    swapon_all fstab.zram1280m
+-
+-on property:ro.boot.ddrsize=3
+-    write /proc/sys/vm/page-cluster 0
+-    write /sys/block/zram0/max_comp_streams 8
+-    write /sys/block/zram0/comp_algorithm lz4
+-    swapon_all fstab.zram1536m
+-
+-on property:ro.boot.ddrsize=4
+-    write /proc/sys/vm/page-cluster 0
+-    write /sys/block/zram0/max_comp_streams 8
+-    write /sys/block/zram0/comp_algorithm lz4
+-    swapon_all fstab.zram2240m
+-
+-on property:ro.boot.ddrsize=6
+-    write /proc/sys/vm/page-cluster 0
+-    write /sys/block/zram0/max_comp_streams 8
+-    write /sys/block/zram0/comp_algorithm lz4
+-    swapon_all fstab.zram2240m
++    swapon_all /vendor/etc/fstab.hi3650
+ 
+ on property:ro.config.enable_rcc=true
+     write /sys/kernel/rcc/event PASSIVE_MODE
+diff --git a/rootdir/etc/init.platform.rc b/rootdir/etc/init.platform.rc
+index 8929c54..fb44f30 100644
+--- a/rootdir/etc/init.platform.rc
++++ b/rootdir/etc/init.platform.rc
+@@ -193,8 +193,8 @@ on data_not_ready
+ on property:bastet.service.enable=true
+     start bastetd
+ 
+-on property:ro.config.hw_emcom=true
+-    start emcomd
++# on property:ro.config.hw_emcom=true
++#     start emcomd
+ 
+ service hiscoutmanager /system/vendor/bin/hiscoutmanager
+     class late_start
+@@ -251,4 +251,5 @@ service emcomd /system/bin/emcomd
+     socket emcomd stream 0600 system system
+     user root
+     group root system
++    disabled
+     seclabel u:r:emcomd:s0
+diff --git a/rootdir/etc/init.tee.rc b/rootdir/etc/init.tee.rc
+index 24fb3d0..ce49008 100644
+--- a/rootdir/etc/init.tee.rc
++++ b/rootdir/etc/init.tee.rc
+@@ -22,6 +22,7 @@ service system_teecd /vendor/bin/system_teecd
+     class core
+     user root
+     group root readproc
++    disabled
+ 
+ service teelogcat /vendor/bin/tlogcat -f
+     class late_start
+diff --git a/sepolicy/vendor/device.te b/sepolicy/vendor/device.te
+new file mode 100644
+index 0000000..e239c26
+--- /dev/null
++++ b/sepolicy/vendor/device.te
+@@ -0,0 +1 @@
++typeattribute system_block_device super_block_device_type;
+diff --git a/sepolicy/vendor/file_contexts b/sepolicy/vendor/file_contexts
+index 9988560..5f9e66a 100644
+--- a/sepolicy/vendor/file_contexts
++++ b/sepolicy/vendor/file_contexts
+@@ -1,2 +1,11 @@
+ /sec_storage(/.*)?                   u:object_r:rootfs:s0
+ /plash2(/.*)?                        u:object_r:rootfs:s0
++
++# Block devices
++/dev/block/platform/hi_mci.0/by-name/cust                      u:object_r:system_block_device:s0
++/dev/block/platform/hi_mci.0/by-name/odm                       u:object_r:system_block_device:s0
++/dev/block/platform/hi_mci.0/by-name/preas                     u:object_r:system_block_device:s0
++/dev/block/platform/hi_mci.0/by-name/product                   u:object_r:system_block_device:s0
++/dev/block/platform/hi_mci.0/by-name/system                    u:object_r:system_block_device:s0
++/dev/block/platform/hi_mci.0/by-name/vendor                    u:object_r:system_block_device:s0
++/dev/block/platform/hi_mci.0/by-name/preavs                    u:object_r:metadata_block_device:s0
+-- 
+2.53.0
+

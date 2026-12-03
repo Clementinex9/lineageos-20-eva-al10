@@ -1,0 +1,57 @@
+From e84666eb5ca66f0c62ebd5423629c368b76f4f83 Mon Sep 17 00:00:00 2001
+From: patrick <patrick@local>
+Date: Wed, 2 Dec 2026 09:05:12 -0500
+Subject: [PATCH 2/3] eva: use EVA camera platform_name and
+ hwcam.hi3650.m.EVA.so
+
+Change-Id: Ic698dd908cbcd50f478b33582df9e04096795873
+---
+ extract-files.sh      | 8 ++++----
+ proprietary-files.txt | 1 +
+ vendor.prop           | 2 +-
+ 3 files changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/extract-files.sh b/extract-files.sh
+index 109b757..9d687c6 100755
+--- a/extract-files.sh
++++ b/extract-files.sh
+@@ -8,12 +8,12 @@
+ 
+ function blob_fixup() {
+     case "${1}" in
+-        vendor/lib64/hwcam/hwcam.hi3650.m.NEXT.so)
++        vendor/lib64/hwcam/hwcam.hi3650.m.EVA.so)
+             "${PATCHELF}" --replace-needed "libsensor.so" "libsensor_vendor.so" "${2}"
+             "${PATCHELF}" --replace-needed "libgui.so" "libshim_hwcam.so" "${2}"
+-            # NOP out assertOk() and return_status()
+-            "${SIGSCAN}" -p "e0 43 01 91 32 51 fa 97" -P "e0 43 01 91 1f 20 03 d5" -f "${2}"
+-            "${SIGSCAN}" -p "e0 43 01 91 33 51 fa 97" -P "e0 43 01 91 1f 20 03 d5" -f "${2}"
++            # NOP out assertOk() and return_status::~return_status() in getImagingSystem
++            "${SIGSCAN}" -p "e0 43 01 91 4c 30 fa 97" -P "e0 43 01 91 1f 20 03 d5" -f "${2}"
++            "${SIGSCAN}" -p "e0 43 01 91 4d 30 fa 97" -P "e0 43 01 91 1f 20 03 d5" -f "${2}"
+             ;;
+         vendor/etc/camera/*|odm/etc/camera/*)
+             sed -i 's/gb2312/iso-8859-1/g' "${2}"
+diff --git a/proprietary-files.txt b/proprietary-files.txt
+index e845e52..2856ae7 100644
+--- a/proprietary-files.txt
++++ b/proprietary-files.txt
+@@ -203,6 +203,7 @@ vendor/etc/camera/videostabilization/config.xml
+ 
+ # Camera (hwcam)
+ vendor/lib64/hwcam/hwcam.ddt.so
++vendor/lib64/hwcam/hwcam.hi3650.m.EVA.so
+ vendor/lib64/hwcam/hwcam.hi3650.EVA.p.IMX179_LITEON.so
+ vendor/lib64/hwcam/hwcam.hi3650.EVA.p.IMX179_SUNNY.so
+ vendor/lib64/hwcam/hwcam.hi3650.EVA.p.IMX214DUAL.so
+diff --git a/vendor.prop b/vendor.prop
+index ed8693b..96978e6 100644
+--- a/vendor.prop
++++ b/vendor.prop
+@@ -1,2 +1,2 @@
+ # Camera
+-ro.vendor.camera.platform_name=NEXT
++ro.vendor.camera.platform_name=EVA
+-- 
+2.53.0
+

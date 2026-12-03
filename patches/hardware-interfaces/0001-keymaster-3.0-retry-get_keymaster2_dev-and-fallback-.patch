@@ -1,0 +1,44 @@
+From 7d813723e1862249f803ce6fbee7a60d7b4aa20d Mon Sep 17 00:00:00 2001
+From: patrick <patrick@localhost>
+Date: Wed, 2 Dec 2026 09:05:15 -0500
+Subject: [PATCH] keymaster@3.0: retry get_keymaster2_dev and fallback to
+ software keymaster
+
+Change-Id: I36e1f9823980169a1ef484181072e9b5fd198b86
+---
+ keymaster/3.0/default/KeymasterDevice.cpp | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/keymaster/3.0/default/KeymasterDevice.cpp b/keymaster/3.0/default/KeymasterDevice.cpp
+index 8b416c3f9..34ddd8e3f 100644
+--- a/keymaster/3.0/default/KeymasterDevice.cpp
++++ b/keymaster/3.0/default/KeymasterDevice.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "KeymasterDevice.h"
+ 
++#include <unistd.h>
+ #include <log/log.h>
+ 
+ #include <AndroidKeymaster3Device.h>
+@@ -73,10 +74,14 @@ static IKeymasterDevice* createKeymaster3Device() {
+         return ::keymaster::ng::CreateKeymasterDevice(dev);
+     } else {
+         keymaster2_device_t* dev = nullptr;
+-        if (get_keymaster2_dev(&dev, mod)) {
+-            return nullptr;
++        for (int attempt = 0; attempt < 5; ++attempt) {
++            if (get_keymaster2_dev(&dev, mod) == 0 && dev != nullptr) {
++                return ::keymaster::ng::CreateKeymasterDevice(dev);
++            }
++            sleep(1);
+         }
+-        return ::keymaster::ng::CreateKeymasterDevice(dev);
++        ALOGE("Hardware keymaster2 open failed after retries; falling back to software keymaster.");
++        return ::keymaster::ng::CreateKeymasterDevice();
+     }
+ }
+ 
+-- 
+2.53.0
+

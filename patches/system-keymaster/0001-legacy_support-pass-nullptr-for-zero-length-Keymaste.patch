@@ -1,0 +1,46 @@
+From 49579c4dff3d427ed906f37447beee2444288da2 Mon Sep 17 00:00:00 2001
+From: patrick <patrick@localhost>
+Date: Wed, 2 Dec 2026 10:29:11 -0500
+Subject: [PATCH] legacy_support: pass nullptr for zero-length Keymaster2
+ update/finish blobs
+
+Change-Id: I890b71c3fd355b90349516e668873c00cf946ad7
+---
+ legacy_support/keymaster_passthrough_operation.cpp | 6 ++++--
+ legacy_support/keymaster_passthrough_operation.h   | 3 ++-
+ 2 files changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/legacy_support/keymaster_passthrough_operation.cpp b/legacy_support/keymaster_passthrough_operation.cpp
+index 7b10722..5b14a8e 100644
+--- a/legacy_support/keymaster_passthrough_operation.cpp
++++ b/legacy_support/keymaster_passthrough_operation.cpp
+@@ -95,8 +95,10 @@ keymaster_error_t KeymasterPassthroughOperation<keymaster2_device_t>::Finish(
+     const AuthorizationSet& input_params, const Buffer& input, const Buffer& signature,
+     AuthorizationSet* output_params, Buffer* output) {
+     keymaster_key_param_set_t out_params = {};
+-    keymaster_blob_t sig{signature.peek_read(), signature.available_read()};
+-    keymaster_blob_t in{input.peek_read(), input.available_read()};
++    keymaster_blob_t sig{signature.available_read() ? signature.peek_read() : nullptr,
++                         signature.available_read()};
++    keymaster_blob_t in{input.available_read() ? input.peek_read() : nullptr,
++                        input.available_read()};
+     keymaster_blob_t out = {};
+     keymaster_error_t rc;
+     rc = km_device_->finish(km_device_, operation_handle_, &input_params, &in, &sig, &out_params,
+diff --git a/legacy_support/keymaster_passthrough_operation.h b/legacy_support/keymaster_passthrough_operation.h
+index 29c0372..89e3c65 100644
+--- a/legacy_support/keymaster_passthrough_operation.h
++++ b/legacy_support/keymaster_passthrough_operation.h
+@@ -57,7 +57,8 @@ template <typename KeymasterDeviceType> class KeymasterPassthroughOperation : pu
+                              AuthorizationSet* output_params, Buffer* output,
+                              size_t* input_consumed) override {
+         keymaster_key_param_set_t out_params = {};
+-        keymaster_blob_t in{input.peek_read(), input.available_read()};
++        keymaster_blob_t in{input.available_read() ? input.peek_read() : nullptr,
++                            input.available_read()};
+         keymaster_blob_t out = {};
+         keymaster_error_t rc;
+         rc = km_device_->update(km_device_, operation_handle_, &input_params, &in, input_consumed,
+-- 
+2.53.0
+
