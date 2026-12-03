@@ -1,8 +1,11 @@
 9b63b380971e56eb7b17c17fa92e05055213d57fed2cd91943f2a67adce33f6d  lineage-20.0-eva-GMS-8GZRAM-signed.zip
-c1cfebbc2b90f0d6d1e904e814e96bbf833c2b10c99cd18fe841a6b230d501a3  lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.00
-a85df8840c72bc3a02f71229e73c4259969635a6572ccf383f99591910437922  lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.01
-376ea37cc89e928ae9bb6eafad2ce740dd3fa0a413ea28573c445a231bce2b0e  lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.02
-6933772dd438de86d1c06a2bc21055c00a95f029e6e60b309f189abeb5d0d081  eva-al10-los20-oneclick-bundle.zip
+42f7fcfaebc815a8f1f78774b950fad9cf1938912c9f8407d7b5ba1840b14457  lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.00
+fd4a03e4a51788c9897896201d2308d98f9fbaae7bbf1667570b47df74d17e3f  lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.01
+739025000a49b531ff3b33ea626833b381851a4c8ddcf452a7be2f349a9a67e4  lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.02
+7ac92413a6d03f66400522e12025b3e1c11e4ca696fe71da66898c965215280c  lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.03
+fdaeaf717cabcf0f6265dfa7b23f1cf75b1062dcbd69b985c56b590bc3056622  lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.04
+cdc631e8a8f10b7256c9b1889728f49a80b35bd874fdc1222c490309c97db2d1  lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.05
+5c670a68465bfeeb52cb6eaeaa274a148632cfc10fe3991c131c0cb21a56c30f  eva-al10-los20-oneclick-bundle.zip
 c43ee61e815e57d3c8aa43c8388089a4b021c491246033d2b8ea6c98af70dd14  eva-al10-los20-images.zip
 c7fbb569834109f8a2c73144db1d85e90bf5fadd14af3bba9749adf3331e57db  eva-al10-los20-patches.tar.gz
 f673e51a09a306c7b6802e6f8020f77ce69a73888e02f497639673e4d37fa75f  Aperture-P9-LeicaLUT.apk

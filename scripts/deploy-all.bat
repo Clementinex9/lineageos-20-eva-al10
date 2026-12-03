@@ -23,7 +23,7 @@ where fastboot >nul 2>nul || (
 if not exist "%ROM_ZIP%" (
     if exist "%ROOT_DIR%\lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.00" (
         echo [INFO] Merging split ROM parts into lineage-20.0-eva-GMS-8GZRAM-signed.zip...
-        copy /b "%ROOT_DIR%\lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.00" + "%ROOT_DIR%\lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.01" + "%ROOT_DIR%\lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.02" "%ROM_ZIP%" >nul || exit /b 1
+        copy /b "%ROOT_DIR%\lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.00" + "%ROOT_DIR%\lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.01" + "%ROOT_DIR%\lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.02" + "%ROOT_DIR%\lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.03" + "%ROOT_DIR%\lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.04" + "%ROOT_DIR%\lineage-20.0-eva-GMS-8GZRAM-signed.zip.part.05" "%ROM_ZIP%" >nul || exit /b 1
     )
 )
 
